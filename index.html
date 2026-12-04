@@ -988,7 +988,6 @@ function rematarConcurso() {
 }
 
 // COMPARTIR O RESULTADO EN INSTAGRAM (imaxe de historia 1080x1920)
-const URL_CURTA = "xkamikazehx.github.io/o-reto-da-momada";
 let imaxeResultado = null;
 let xerandoImaxe = null;
 
@@ -1080,13 +1079,11 @@ async function xerarImaxeResultado() {
   ctx.fillStyle = "#f5f7fb"; ctx.font = "bold 46px Arial, Helvetica, sans-serif";
   textoCentrado(ctx, t.imaxeFrases[nivel], 1450, 760, 58);
 
-  // Reto e enderezo da web
+  // Reto
   ctx.fillStyle = "rgba(10,10,69,.82)";
-  rectRedondo(ctx, 90, 1625, 900, 205, 40); ctx.fill();
+  rectRedondo(ctx, 90, 1640, 900, 140, 40); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.font = "bold 58px Arial, Helvetica, sans-serif";
-  ctx.fillText(t.imaxeReto, 540, 1690);
-  ctx.fillStyle = "#65b5ff"; ctx.font = "bold 36px Arial, Helvetica, sans-serif";
-  ctx.fillText(URL_CURTA, 540, 1775);
+  ctx.fillText(t.imaxeReto, 540, 1710);
 
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   imaxeResultado = new File([blob], "reto-da-momada.png", { type: "image/png" });
