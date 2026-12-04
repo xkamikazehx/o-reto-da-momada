@@ -218,11 +218,11 @@ label{display:block;color:var(--suave);margin-top:20px;font-size:14px}
 <div id="avisoBases" class="aviso-fondo" hidden onclick="if(event.target===this)pecharAviso()">
   <div class="panel aviso-caixa" role="dialog" aria-modal="true" aria-labelledby="tituloAviso">
     <div class="aviso-icono">📜</div>
-    <h2 id="tituloAviso">Antes de comezar…</h2>
-    <p>Lembra ler as <strong>bases do xogo</strong> antes de participar. Só podes xogar <strong>unha vez</strong>, así que asegúrate de coñecer ben as normas!</p>
-    <a href="bases.html" target="_blank" rel="noopener" class="boton-bases">LER AS BASES</a>
-    <button type="button" class="botao-principal" id="botonConfirmarAviso" onclick="confirmarAviso()">XA AS LIN, COMEZAR!</button>
-    <button type="button" class="botao-secundario" onclick="pecharAviso()">CANCELAR</button>
+    <h2 id="tituloAviso"></h2>
+    <p id="textoAviso"></p>
+    <a href="bases.html" target="_blank" rel="noopener" class="boton-bases" id="botonLerBases"></a>
+    <button type="button" class="botao-principal" id="botonConfirmarAviso" onclick="confirmarAviso()"></button>
+    <button type="button" class="botao-secundario" id="botonCancelarAviso" onclick="pecharAviso()"></button>
   </div>
 </div>
 
@@ -456,6 +456,11 @@ const textos = {
     activarMusica:"Activar a música",
     erroConexion:"Non se puido conectar coa clasificación. Inténtao de novo.",
     preguntaNumero:"PREGUNTA",
+    avisoTitulo:"Antes de comezar…",
+    avisoTexto:"Lembra ler as <strong>bases do xogo</strong> antes de participar. Só podes xogar <strong>unha vez</strong>, así que asegúrate de coñecer ben as normas!",
+    avisoLer:"LER AS BASES",
+    avisoComezar:"XA AS LIN, COMEZAR!",
+    avisoCancelar:"CANCELAR",
     compartir:"PRESUMIR DO RESULTADO 😎",
     compartirTexto:[
       "Fixen {a}/10 en {t} no Reto da Momada 🔔😅 Os vellos xa me andan buscando coas chocas… A ver se ti o fas mellor!",
@@ -499,6 +504,11 @@ const textos = {
     activarMusica:"Activar la música",
     erroConexion:"No se ha podido conectar con la clasificación. Inténtalo de nuevo.",
     preguntaNumero:"PREGUNTA",
+    avisoTitulo:"Antes de empezar…",
+    avisoTexto:"Recuerda leer las <strong>bases del juego</strong> antes de participar. Solo puedes jugar <strong>una vez</strong>, así que ¡asegúrate de conocer bien las normas!",
+    avisoLer:"LEER LAS BASES",
+    avisoComezar:"¡YA LAS HE LEÍDO, EMPEZAR!",
+    avisoCancelar:"CANCELAR",
     compartir:"PRESUMIR DEL RESULTADO 😎",
     compartirTexto:[
       "He hecho {a}/10 en {t} en el Reto da Momada 🔔😅 Los vellos ya me andan buscando con los cencerros… ¡A ver si tú lo haces mejor!",
@@ -627,6 +637,11 @@ function actualizarTextos() {
   document.getElementById("botonVolver").textContent = t.volver;
   document.getElementById("botonReintentar").textContent = t.reintentar;
   document.getElementById("botonCompartir").textContent = t.compartir;
+  document.getElementById("tituloAviso").textContent = t.avisoTitulo;
+  document.getElementById("textoAviso").innerHTML = t.avisoTexto;
+  document.getElementById("botonLerBases").textContent = t.avisoLer;
+  document.getElementById("botonConfirmarAviso").textContent = t.avisoComezar;
+  document.getElementById("botonCancelarAviso").textContent = t.avisoCancelar;
   actualizarBotonMusica();
 }
 
