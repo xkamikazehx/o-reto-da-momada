@@ -90,6 +90,8 @@ button:active{transform:scale(.98)}
 .botao-principal{width:100%;background:var(--azul);color:white;margin-top:15px}
 .botao-principal:hover,.idioma-azul:hover{background:#104d80}
 .boton-compartir{background:#25a35a}
+.boton-bases.boton-maricarmen{background:#7b4fa0;border-color:#9b6fc0}
+.boton-bases.boton-maricarmen:hover{background:#68408a}
 .boton-compartir:hover{background:#1c8148}
 .aviso-fondo{position:fixed;inset:0;z-index:20;background:rgba(5,8,20,.78);display:flex;align-items:center;justify-content:center;padding:16px}
 .aviso-caixa{max-width:440px;text-align:center}
@@ -297,6 +299,7 @@ label{display:block;color:var(--suave);margin-top:20px;font-size:14px}
     </div>
     <p id="estadoGardado" role="status" aria-live="polite"></p>
     <button class="botao-principal boton-compartir" id="botonCompartir" onclick="compartirResultado()"></button>
+    <a href="maricarmen.html" class="boton-bases boton-maricarmen" id="botonMaricarmen"></a>
     <button class="botao-principal" id="botonVerRanking" onclick="verRanking()"></button>
     <button class="botao-secundario" id="botonInicioResultado" onclick="mostrarPantalla('pantallaIdioma')"></button>
   </div>
@@ -461,6 +464,7 @@ const textos = {
     avisoLer:"LER AS BASES",
     avisoComezar:"XA AS LIN, COMEZAR!",
     avisoCancelar:"CANCELAR",
+    maricarmen:"👵 XOGAR AO RETO DE MARICARMEN",
     compartir:"PRESUMIR DO RESULTADO 😎",
     compartirTexto:[
       "Fixen {a}/10 en {t} no Reto da Momada 🔔😅 Os vellos xa me andan buscando coas chocas… A ver se ti o fas mellor!",
@@ -509,6 +513,7 @@ const textos = {
     avisoLer:"LEER LAS BASES",
     avisoComezar:"¡YA LAS HE LEÍDO, EMPEZAR!",
     avisoCancelar:"CANCELAR",
+    maricarmen:"👵 JUGAR AL RETO DE MARICARMEN",
     compartir:"PRESUMIR DEL RESULTADO 😎",
     compartirTexto:[
       "He hecho {a}/10 en {t} en el Reto da Momada 🔔😅 Los vellos ya me andan buscando con los cencerros… ¡A ver si tú lo haces mejor!",
@@ -637,6 +642,7 @@ function actualizarTextos() {
   document.getElementById("botonVolver").textContent = t.volver;
   document.getElementById("botonReintentar").textContent = t.reintentar;
   document.getElementById("botonCompartir").textContent = t.compartir;
+  document.getElementById("botonMaricarmen").textContent = t.maricarmen;
   document.getElementById("tituloAviso").textContent = t.avisoTitulo;
   document.getElementById("textoAviso").innerHTML = t.avisoTexto;
   document.getElementById("botonLerBases").textContent = t.avisoLer;
