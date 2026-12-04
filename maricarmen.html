@@ -317,7 +317,7 @@ const FRASES_DISPARO = ["Desta casa non me move ninguén!", "Aquí mando eu!", "
 const FRASES_AXENTE = ["Ai!", "Retirada!", "Mamá!", "Isto non o pagan!"];
 const FRASES_DESALOXO = ["Que me botan!", "Ai, que entran!", "Isto é un atropelo!"];
 
-let faseCasa = false, axentes = [], derrotados = 0, balas = BALAS_MAX, recargando = 0;
+let faseCasa = false, axentes = [], derrotados = 0, balas = BALAS_MAX, recargando = 0, tempoFase = 0, cargaFinal = false;
 let miraX = W / 2, miraY = 300, retroceso = 0, fogonazo = 0, impactos = [], aparicionAxente = 0;
 let joy = { id: null, dx: 0, dy: 0 }, disparoPremido = 0, tactil = false, teclasMira = {};
 
@@ -329,9 +329,10 @@ function chegarACasa() {
 }
 
 function comezarDisparos() {
+  tempoFase = 0; cargaFinal = false;
   axentes = []; impactos = []; textos = [];
   derrotados = 0; balas = BALAS_MAX; recargando = 0;
-  aparicionAxente = .8; miraX = W / 2; miraY = 300;
+  aparicionAxente = .3; miraX = W / 2; miraY = 300;
   joy = { id: null, dx: 0, dy: 0 };
   estado = "disparos";
 }
@@ -559,11 +560,11 @@ function debuxarPintadas() {
 
 function novoAxente() {
   const e = ENTRADAS[Math.floor(Math.random() * ENTRADAS.length)];
-  const escudo = derrotados > 4 && Math.random() < .4;
+  const escudo = derrotados > 2 && Math.random() < .5;
   axentes.push({
     entrada: e, p: 0, vida: escudo ? 2 : 1, escudo,
     destinoX: 60 + Math.random() * 240,
-    duracion: Math.max(4.8, 9.5 - derrotados * .1) * (.85 + Math.random() * .3),
+    duracion: Math.max(2.4, 4.5 - derrotados * .2) * (.85 + Math.random() * .3),
     caendo: 0, golpe: 0, fase: Math.random() * 6
   });
 }
@@ -587,7 +588,7 @@ function disparar() {
   if (y > SOFA_Y) { impactos.push({ x, y, t: .3, txt: "" }); return; }
 
   // O axente máis próximo á cámara recibe o disparo
-  const ordenados = axentes.filter(a => !a.caendo).sort((a, b) => b.p - a.p);
+  const ordenados = axentes.filter(a => !a.caendo && !(a.retraso > 0)).sort((a, b) => b.p - a.p);
   for (const a of ordenados) {
     const { x: ax, y: ay, s } = posAxente(a);
     const ancho = 30 * s, alto = 128 * s;
@@ -652,16 +653,27 @@ function actualizarDisparos(dt) {
   miraY = Math.max(60, Math.min(SOFA_Y + 20, miraY + vy * 330 * dt));
 
   aparicionAxente -= dt;
+  // Cada vez máis difícil e, aos 25 s, a carga final que acaba co desaloxo
+  tempoFase += dt;
+  if (!cargaFinal && tempoFase > 25) {
+    cargaFinal = true;
+    textos.push({ txt: "Chegan os reforzos!", cor: "#ff8b9b", x: W / 2, y: 200, vida: 1.6 });
+    for (let i = 0; i < 6; i++) {
+      novoAxente();
+      const a = axentes[axentes.length - 1];
+      a.escudo = true; a.vida = 2; a.retraso = i * .35; a.duracion = 2.6;
+    }
+  }
   if (aparicionAxente <= 0) {
-    // Menos policías: nunca máis de 3 á vez
-    if (axentes.filter(a => !a.caendo).length < 3) novoAxente();
-    aparicionAxente = Math.max(1.5, 3.2 - derrotados * .05) * (.8 + Math.random() * .4);
+    if (cargaFinal || axentes.filter(a => !a.caendo).length < 4) novoAxente();
+    aparicionAxente = (cargaFinal ? .6 : Math.max(.9, 2.4 - derrotados * .12)) * (.8 + Math.random() * .4);
   }
 
   for (const a of axentes) {
     a.golpe = Math.max(0, a.golpe - dt);
     if (a.caendo) { a.caendo -= dt; continue; }
     if (a.quieto) continue;
+    if (a.retraso > 0) { a.retraso -= dt; continue; }
     a.p += dt / a.duracion;
     if (a.p >= 1) {
       a.chegou = true;
@@ -990,7 +1002,7 @@ function debuxarDisparos() {
     ctx.translate(180, 310); ctx.scale(z, z); ctx.translate(-180, -310);
   }
   debuxarPiso();
-  const orde = [...axentes].sort((a, b) => a.p - b.p);
+  const orde = axentes.filter(a => !(a.retraso > 0)).sort((a, b) => a.p - b.p);
   for (const a of orde) debuxarAxente(a);
   debuxarTaboas();
   debuxarSofa();
