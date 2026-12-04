@@ -1679,6 +1679,8 @@ xActual = carrilX(1);
 
 let desbloqueado = false;
 try { desbloqueado = localStorage.getItem("maricarmenDesbloqueado") === "1"; } catch (erro) {}
+// Enlace de proba sen pasar polo Reto da Momada: maricarmen.html#probar (ou #final)
+if (location.hash === "#probar" || location.hash === "#final") desbloqueado = true;
 if (!desbloqueado) {
   document.getElementById("capaInicio").hidden = true;
   document.getElementById("capaBloqueo").hidden = false;
