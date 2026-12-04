@@ -115,6 +115,7 @@ let turbo = 0, freo = 0;
 let obxectos = [], textos = [], ultimoT = 0, desprazamento = 0;
 
 function comezar() {
+  audio();
   carril = 1; xActual = carrilX(1);
   vidas = VIDAS_INICIO; metros = 0; velocidade = 220; tempo = 0;
   invencible = 0; axitar = 0; tempoAparicion = 0.6;
@@ -345,17 +346,59 @@ function eventoEscena(nome, t, fn) {
   if (escenaT >= t && !eventosEscena[nome]) { eventosEscena[nome] = true; fn(); }
 }
 
-const ESCENA_FIN = 4.8, ESCENA_ROMPE = 3.3;
+const ESCENA_FIN = 7.4, ESCENA_ROMPE = 5.9;
+const GOLPES = [[1, .5], [1.3, .5], [2.1, .55], [2.4, .55], [4.4, 1], [5, 1], [5.5, 1]];
+const BERRO = { ini: 2.9, fin: 4.3, txt: ["¡SEÑORA, ABRA", "O ENTRAMOS!"] };
+
+/* Sons xerados no momento (sen ficheiros): golpes na porta e o estrondo */
+let son = null;
+function audio() {
+  try {
+    if (!son) son = new (window.AudioContext || window.webkitAudioContext)();
+    if (son.state === "suspended") son.resume();
+  } catch (erro) { son = null; }
+  return son;
+}
+
+function ruido(a, dur) {
+  const b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(); s.buffer = b; return s;
+}
+
+function sonGolpe(forza) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + .18);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.9 * forza, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + .3);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + .32);
+  const n = ruido(a, .12), f = a.createBiquadFilter(), gn = a.createGain();
+  f.type = "lowpass"; f.frequency.value = 700 + 500 * forza;
+  gn.gain.setValueAtTime(.5 * forza, t); gn.gain.exponentialRampToValueAtTime(.001, t + .1);
+  n.connect(f).connect(gn).connect(a.destination); n.start(t);
+}
+
+function sonEstrondo() {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime;
+  const n = ruido(a, .9), f = a.createBiquadFilter(), g = a.createGain();
+  f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = .6;
+  g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.001, t + .85);
+  n.connect(f).connect(g).connect(a.destination); n.start(t);
+  sonGolpe(1.2);
+  setTimeout(() => sonGolpe(.5), 180); setTimeout(() => sonGolpe(.35), 330);
+}
 
 function actualizarEscena(dt) {
   escenaT += dt; tempo += dt;
   axitar = Math.max(0, axitar - dt);
   golpePorta = Math.max(0, golpePorta - dt);
-  for (const [n, t] of [["g1", 1.2], ["g2", 1.9], ["g3", 2.6]]) {
-    eventoEscena(n, t, () => { golpePorta = .28; axitar = .1; });
-  }
+  GOLPES.forEach(([t, forza], k) => {
+    eventoEscena("g" + k, t, () => { golpePorta = .12 + .18 * forza; axitar = .1 * forza; sonGolpe(forza); });
+  });
   eventoEscena("rompe", ESCENA_ROMPE, () => {
-    portaRota = true; axitar = .4;
+    portaRota = true; axitar = .4; sonEstrondo();
     for (let i = 0; i < 9; i++) taboas.push({ x: 160 + Math.random() * 40, y: 250 + i * 14, vx: (Math.random() - .5) * 280, vy: 40 + Math.random() * 180, r: Math.random() * 3, vr: (Math.random() - .5) * 10, t: 1.3 });
     axentes.push({ entrada: ENTRADAS[0], p: 0, vida: 1, escudo: false, destinoX: 180, duracion: 6, caendo: 0, golpe: 0, fase: 0, quieto: true });
   });
@@ -370,13 +413,38 @@ function actualizarEscena(dt) {
   }
 }
 
+// Berro escrito nun globo de cómic que sae da porta
+function debuxarBerro() {
+  if (escenaT < BERRO.ini || escenaT > BERRO.fin) return;
+  const t = escenaT - BERRO.ini, dur = BERRO.fin - BERRO.ini;
+  const esc = Math.min(1, t * 6) * (1 + Math.sin(t * 30) * .03);
+  const alfa = Math.min(1, (dur - t) * 4);
+  ctx.save(); ctx.globalAlpha = alfa; ctx.translate(180, 150); ctx.scale(esc, esc); ctx.rotate(-.04);
+  // Rabo cara á porta
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#111"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-14, 34); ctx.lineTo(4, 120); ctx.lineTo(14, 34); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Globo en forma de estoupido
+  ctx.beginPath();
+  const puntas = 18;
+  for (let k = 0; k <= puntas * 2; k++) {
+    const a = k / (puntas * 2) * Math.PI * 2, r = k % 2 ? 1 : 1.16;
+    const x = Math.cos(a) * 118 * r, y = Math.sin(a) * 46 * r;
+    k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#c62828"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '900 21px Impact, "Arial Black", Arial, sans-serif';
+  ctx.fillText(BERRO.txt[0], 0, -12); ctx.fillText(BERRO.txt[1], 0, 14);
+  ctx.restore();
+}
+
 function debuxarPortaTapiada() {
   const sx = golpePorta > 0 ? (Math.random() - .5) * 6 : 0;
   ctx.save(); ctx.translate(sx, 0);
   ctx.fillStyle = "#5e381c"; ctx.fillRect(156, 238, 48, 142);
   ctx.strokeStyle = "#3a2716"; ctx.lineWidth = 2; ctx.strokeRect(162, 246, 36, 56); ctx.strokeRect(162, 312, 36, 60);
   ctx.fillStyle = "#d9b45a"; ctx.beginPath(); ctx.arc(197, 312, 3, 0, Math.PI * 2); ctx.fill();
-  const solta = Object.keys(eventosEscena).filter(k => k[0] === "g").length;
+  const solta = Object.keys(eventosEscena).filter(k => k[0] === "g" && GOLPES[+k.slice(1)][1] >= 1).length;
   for (let i = 0; i < 5; i++) {
     const y = 256 + i * 26, ang = (i % 2 ? -.18 : .14) + (i < solta ? (i % 2 ? -.1 : .12) : 0);
     ctx.save(); ctx.translate(180, y); ctx.rotate(ang);
@@ -491,7 +559,7 @@ function novoAxente() {
   axentes.push({
     entrada: e, p: 0, vida: escudo ? 2 : 1, escudo,
     destinoX: 60 + Math.random() * 240,
-    duracion: Math.max(2.8, 6.2 - derrotados * .09) * (.85 + Math.random() * .3),
+    duracion: Math.max(4.8, 9.5 - derrotados * .1) * (.85 + Math.random() * .3),
     caendo: 0, golpe: 0, fase: Math.random() * 6
   });
 }
@@ -581,8 +649,9 @@ function actualizarDisparos(dt) {
 
   aparicionAxente -= dt;
   if (aparicionAxente <= 0) {
-    novoAxente();
-    aparicionAxente = Math.max(.7, 2 - derrotados * .045) * (.8 + Math.random() * .4);
+    // Menos policías: nunca máis de 3 á vez
+    if (axentes.filter(a => !a.caendo).length < 3) novoAxente();
+    aparicionAxente = Math.max(1.5, 3.2 - derrotados * .05) * (.8 + Math.random() * .4);
   }
 
   for (const a of axentes) {
@@ -912,7 +981,7 @@ function debuxarDisparos() {
   if (enEscena) {
     // Cámara: achégase á porta e despois afástase cando entra a policía
     const zoomMax = 1.9;
-    let z = escenaT < ESCENA_ROMPE ? 1.5 + (zoomMax - 1.5) * Math.min(1, escenaT / 2.4)
+    let z = escenaT < ESCENA_ROMPE ? 1.5 + (zoomMax - 1.5) * Math.min(1, escenaT / (ESCENA_ROMPE * .8))
       : zoomMax - (zoomMax - 1) * Math.min(1, (escenaT - ESCENA_ROMPE) / (ESCENA_FIN - ESCENA_ROMPE - .3));
     ctx.translate(180, 310); ctx.scale(z, z); ctx.translate(-180, -310);
   }
@@ -927,6 +996,7 @@ function debuxarDisparos() {
     const banda = 64 * Math.min(1, escenaT * 3, (ESCENA_FIN - escenaT) * 3);
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, banda); ctx.fillRect(0, H - banda, W, banda);
     if (axitar > 0) { ctx.fillStyle = `rgba(255,255,255,${axitar * .5})`; ctx.fillRect(0, 0, W, H); }
+    debuxarBerro();
     return;
   }
   if (axitar > 0) { ctx.fillStyle = `rgba(255,60,80,${axitar * .6})`; ctx.fillRect(0, 0, W, H); }
