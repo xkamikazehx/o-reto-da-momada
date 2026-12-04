@@ -479,7 +479,6 @@ const textos = {
     compartirDescargado:"Gardamos a imaxe no teu móbil. Ábrea en Instagram para publicala!",
     imaxeTitulo:"O MEU RESULTADO",
     imaxeAcertos:"ACERTOS",
-    imaxeReto:"Atréveste a superarme?",
     imaxeFrases:[
       "Os vellos xa me buscan coas chocas 🔔😅",
       "Nin ben nin mal: coma un galo sen corrida 🐓",
@@ -533,7 +532,6 @@ const textos = {
     compartirDescargado:"Hemos guardado la imagen en tu móvil. ¡Ábrela en Instagram para publicarla!",
     imaxeTitulo:"MI RESULTADO",
     imaxeAcertos:"ACIERTOS",
-    imaxeReto:"¿Te atreves a superarme?",
     imaxeFrases:[
       "Los vellos ya me buscan con los cencerros 🔔😅",
       "Ni bien ni mal: como un gallo sin corrida 🐓",
@@ -1079,11 +1077,6 @@ async function xerarImaxeResultado() {
   ctx.fillStyle = "#f5f7fb"; ctx.font = "bold 46px Arial, Helvetica, sans-serif";
   textoCentrado(ctx, t.imaxeFrases[nivel], 1450, 760, 58);
 
-  // Reto
-  ctx.fillStyle = "rgba(10,10,69,.82)";
-  rectRedondo(ctx, 90, 1640, 900, 140, 40); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.font = "bold 58px Arial, Helvetica, sans-serif";
-  ctx.fillText(t.imaxeReto, 540, 1710);
 
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   imaxeResultado = new File([blob], "reto-da-momada.png", { type: "image/png" });
