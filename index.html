@@ -247,6 +247,11 @@ label{display:block;color:var(--suave);margin-top:20px;font-size:14px}
     <a href="bases.html" class="boton-bases">
       BASES DO XOGO
     </a>
+
+    <!-- MINIXOGO: só aparece despois de completar o reto -->
+    <a href="maricarmen.html" class="boton-bases boton-maricarmen" id="botonMaricarmenPortada" hidden>
+      👵 O RETO DE MARICARMEN
+    </a>
   </div>
 
   <!-- PESTAÑA PEQUEÑA PARA ACCEDER DIRECTAMENTE AL RANKING -->
@@ -932,8 +937,21 @@ function seguintePregunta() {
   cargarPregunta();
 }
 
+// O minixogo desbloquéase ao completar as preguntas
+const CLAVE_MARICARMEN = "maricarmenDesbloqueado";
+
+function minixogoDesbloqueado() {
+  try { return localStorage.getItem(CLAVE_MARICARMEN) === "1"; } catch (erro) { return false; }
+}
+
+function mostrarBotonMaricarmen() {
+  document.getElementById("botonMaricarmenPortada").hidden = !minixogoDesbloqueado();
+}
+
 function rematarConcurso() {
   clearInterval(intervalo);
+  try { localStorage.setItem(CLAVE_MARICARMEN, "1"); } catch (erro) {}
+  mostrarBotonMaricarmen();
 
   mostrarPantalla("pantallaResultado");
 
@@ -1050,6 +1068,7 @@ async function cargarRanking() {
 }
 
 actualizarTextos();
+mostrarBotonMaricarmen();
 </script>
 
 </body>

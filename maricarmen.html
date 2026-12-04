@@ -37,6 +37,15 @@ button:active{transform:scale(.98)}
 <div class="xogo">
   <canvas id="lenzo" width="360" height="600"></canvas>
 
+  <div class="capa" id="capaBloqueo" hidden>
+    <div class="panel">
+      <div class="icono">🔒</div>
+      <h2>Aínda non podes xogar!</h2>
+      <p>Para desbloquear <strong>O Reto de Maricarmen</strong> primeiro tes que completar as 10 preguntas do <strong>Reto da Momada</strong>.</p>
+      <button onclick="location.href='index.html'">IR AO RETO DA MOMADA</button>
+    </div>
+  </div>
+
   <div class="capa" id="capaInicio">
     <div class="panel">
       <div class="icono">👵🎱</div>
@@ -506,6 +515,14 @@ function bucle(t) {
 }
 
 xActual = carrilX(1);
+
+let desbloqueado = false;
+try { desbloqueado = localStorage.getItem("maricarmenDesbloqueado") === "1"; } catch (erro) {}
+if (!desbloqueado) {
+  document.getElementById("capaInicio").hidden = true;
+  document.getElementById("capaBloqueo").hidden = false;
+}
+
 requestAnimationFrame(bucle);
 </script>
 </body>
