@@ -564,7 +564,7 @@ function novoAxente() {
   axentes.push({
     entrada: e, p: 0, vida: escudo ? 2 : 1, escudo,
     destinoX: 60 + Math.random() * 240,
-    duracion: Math.max(2.4, 4.5 - derrotados * .2) * (.85 + Math.random() * .3),
+    duracion: Math.max(2, 3.4 - derrotados * .12) * (.85 + Math.random() * .3),
     caendo: 0, golpe: 0, fase: Math.random() * 6
   });
 }
@@ -1021,7 +1021,7 @@ function debuxarDisparos() {
 }
 
 /* Escena final: sacan a Maricarmen do piso en cadeira de rodas */
-const SAIDA_FIN = 12;
+const SALON_FIN = 12, SAIDA_FIN = 19.5;
 let saidaT = 0, saidaFeita = false, sirena = null, forzarCadeira = false;
 
 // Sirena de dous tons xerada co navegador
@@ -1029,7 +1029,7 @@ function acenderSirena() {
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
   o.type = "square"; g.gain.value = .03;
-  for (let i = 0; i < 30; i++) o.frequency.setValueAtTime(i % 2 ? 770 : 960, t + i * .45);
+  for (let i = 0; i < 46; i++) o.frequency.setValueAtTime(i % 2 ? 770 : 960, t + i * .45);
   o.connect(g).connect(a.destination); o.start(t);
   g.gain.setValueAtTime(.03, t + SAIDA_FIN - .6); g.gain.linearRampToValueAtTime(.0001, t + SAIDA_FIN);
   o.stop(t + SAIDA_FIN + .05);
@@ -1070,8 +1070,7 @@ function escopetaSolta(x, y, ang, s) {
   ctx.restore();
 }
 
-function debuxarSaida() {
-  const t = estado === "saida" ? saidaT : SAIDA_FIN;
+function debuxarSalonSaida(t) {
   portaRota = true;
   debuxarPiso();
 
@@ -1125,9 +1124,106 @@ function debuxarSaida() {
   } });
   entidades.sort((a, b) => a.p - b.p).forEach(e => e.f());
 
-  // Fundido de entrada e saída, e bandas de cine
-  const fundido = Math.max(0, 1 - t * 2, (t - (SAIDA_FIN - .8)) / .8);
+  // Fundido de entrada e saída do plano
+  const fundido = Math.max(0, 1 - t * 2, (t - (SALON_FIN - .8)) / .8);
   if (fundido > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, fundido)})`; ctx.fillRect(0, 0, W, H); }
+}
+
+function cochePolicia(x, y, t) {
+  // Carrocería
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(x + 46, y + 36, 50, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f4f6f8"; rectRedondo(x, y + 8, 92, 26, 8); ctx.fill();
+  ctx.fillStyle = "#e9edf1"; rectRedondo(x + 20, y - 8, 52, 20, 7); ctx.fill();
+  ctx.fillStyle = "#8fc1e3"; ctx.fillRect(x + 25, y - 4, 19, 12); ctx.fillRect(x + 48, y - 4, 19, 12);
+  ctx.fillStyle = "#1f4fa8"; ctx.fillRect(x, y + 18, 92, 7);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 7px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("POLICÍA", x + 46, y + 21.5);
+  ctx.fillStyle = "#ffd166"; ctx.fillRect(x + 86, y + 12, 5, 5);
+  // Rodas
+  ctx.fillStyle = "#1b1b1b";
+  for (const rx of [x + 20, x + 72]) { ctx.beginPath(); ctx.arc(rx, y + 34, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#9aa1ad"; ctx.beginPath(); ctx.arc(rx, y + 34, 3, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#1b1b1b"; }
+  // Pirulo con luces que alternan
+  const on = Math.floor(t * 6) % 2;
+  for (const [lx, acesa] of [[x + 36, on], [x + 50, !on]]) {
+    ctx.fillStyle = acesa ? "#3d8bff" : "#173a7a"; ctx.fillRect(lx, y - 14, 10, 6);
+    if (acesa) {
+      const g = ctx.createRadialGradient(lx + 5, y - 11, 2, lx + 5, y - 11, 34);
+      g.addColorStop(0, "rgba(80,150,255,.7)"); g.addColorStop(1, "rgba(80,150,255,0)");
+      ctx.fillStyle = g; ctx.fillRect(lx - 30, y - 45, 70, 70);
+    }
+  }
+}
+
+function persoa(x, y, corpo, cabelo) {
+  ctx.fillStyle = "#2c2c34"; ctx.fillRect(x - 6, y - 18, 5, 18); ctx.fillRect(x + 1, y - 18, 5, 18);
+  ctx.fillStyle = corpo; rectRedondo(x - 9, y - 42, 18, 26, 5); ctx.fill();
+  ctx.fillStyle = "#f1c9a5"; ctx.beginPath(); ctx.arc(x, y - 49, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = cabelo; ctx.beginPath(); ctx.arc(x, y - 52, 7, Math.PI, 0); ctx.fill();
+}
+
+function equipoTV(x, y, t) {
+  // Xornalista co micrófono
+  persoa(x - 22, y, "#c0504d", "#4a2c15");
+  ctx.fillStyle = "#222"; ctx.fillRect(x - 14, y - 40, 3, 12);
+  ctx.fillStyle = "#1769aa"; ctx.fillRect(x - 17, y - 46, 9, 7);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 5px Arial"; ctx.textAlign = "center"; ctx.fillText("TV", x - 12.5, y - 42.5);
+  // Cámara ao ombro
+  persoa(x + 6, y, "#4a5160", "#222");
+  ctx.fillStyle = "#1b1b1b"; rectRedondo(x - 6, y - 58, 26, 14, 3); ctx.fill();
+  ctx.fillStyle = "#3a3f4a"; ctx.beginPath(); ctx.arc(x - 8, y - 51, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#6fb3e6"; ctx.beginPath(); ctx.arc(x - 8, y - 51, 3, 0, Math.PI * 2); ctx.fill();
+  if (Math.floor(t * 2) % 2) {
+    ctx.fillStyle = "#ff2d2d"; ctx.beginPath(); ctx.arc(x + 15, y - 55, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "bold 6px Arial"; ctx.fillText("REC", x + 15, y - 63);
+  }
+  // Foco de luz da cámara cara ao portal
+  ctx.fillStyle = "rgba(255,250,210,.12)";
+  ctx.beginPath(); ctx.moveTo(x - 14, y - 51); ctx.lineTo(x - 120, y - 120); ctx.lineTo(x - 70, y - 20); ctx.closePath(); ctx.fill();
+}
+
+// Segundo plano: sacan a Maricarmen polo portal á rúa
+function debuxarRuaSaida(t) {
+  const base = 350;
+  desprazamento = 0;
+  debuxarRua();
+  debuxarEdificio(base);
+  // Coches patrulla, máis axentes e a televisión gravando
+  cochePolicia(18, 466, t);
+  cochePolicia(250, 474, t + .3);
+  for (const [gx, gy] of [[60, 452], [298, 456]]) debuxarAxente({ entrada: { x: gx, y: gy, s: .45 }, p: 0, destinoX: gx, caendo: 0, golpe: 0, fase: 2, parado: true, vida: 1 });
+  equipoTV(300, 444, t);
+  // Dous antidisturbios gardan o portal
+  for (const gx of [112, 248]) debuxarAxente({ entrada: { x: gx, y: base + 14, s: .55 }, p: 0, destinoX: gx, caendo: 0, golpe: 0, fase: 0, parado: true, vida: 1 });
+  // Un axente empurra a cadeira cara á rúa
+  const p = Math.max(0, Math.min(1, (t - .8) / 3.6));
+  const suave = p * p * (3 - 2 * p);
+  const yM = base + 12 + suave * 96;
+  const empurra = { entrada: { x: 180, y: yM - 26, s: .58 }, p: 0, destinoX: 180, caendo: 0, golpe: 0, fase: 1, vida: 1, parado: p <= 0 || p >= 1 };
+  if (t > .3) debuxarAxente(empurra);
+  forzarCadeira = true;
+  debuxarMaricarmen(180, yM);
+  forzarCadeira = false;
+  // Bolsa caída no chan e unha bágoa
+  if (p > .2) {
+    ctx.fillStyle = "#8a5a2b"; rectRedondo(150, base + 40, 14, 11, 2); ctx.fill();
+  }
+  if (p > .1 && p < 1) {
+    ctx.fillStyle = "#6fb3e6";
+    ctx.beginPath(); ctx.arc(186, yM - 52 + ((t * 40) % 14), 2, 0, Math.PI * 2); ctx.fill();
+  }
+  // Luces azuis das sirenas sobre toda a escena
+  ctx.fillStyle = Math.floor(t * 6) % 2 ? "rgba(60,120,255,.10)" : "rgba(255,60,60,.05)";
+  ctx.fillRect(0, 0, W, H);
+  // Fundido desde negro ao comezar o plano
+  if (t < .6) { ctx.fillStyle = `rgba(0,0,0,${1 - t / .6})`; ctx.fillRect(0, 0, W, H); }
+}
+
+function debuxarSaida() {
+  const t = estado === "saida" ? saidaT : SAIDA_FIN;
+  if (t < SALON_FIN) debuxarSalonSaida(t);
+  else debuxarRuaSaida(t - SALON_FIN);
+  // Fundido final e bandas de cine
+  if (estado === "saida" && t > SAIDA_FIN - .8) { ctx.fillStyle = `rgba(0,0,0,${(t - (SAIDA_FIN - .8)) / .8})`; ctx.fillRect(0, 0, W, H); }
   const banda = 64 * (estado === "saida" ? Math.min(1, t * 3) : 0);
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, banda); ctx.fillRect(0, H - banda, W, banda);
 }
