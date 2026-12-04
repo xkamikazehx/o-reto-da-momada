@@ -207,6 +207,25 @@ label{display:block;color:var(--suave);margin-top:20px;font-size:14px}
   .ranking-item{grid-template-columns:34px 1fr auto}
   #textoPregunta{font-size:20px}
 }
+
+/* BOTÓNS 3D CON BRILLO */
+button,.boton-bases{transition:transform .1s,box-shadow .1s,background .15s}
+.botao-principal,.idioma-azul{box-shadow:0 5px 0 #0d4677,0 0 18px rgba(101,181,255,.45)}
+.idioma-branco,.botao-secundario{box-shadow:0 5px 0 #a9c3dc,0 0 14px rgba(255,255,255,.28)}
+.boton-bases,.boton-ranking-portada,.boton-musica,.resposta{box-shadow:0 5px 0 #121a28,0 0 12px rgba(101,181,255,.18)}
+.boton-bases.boton-maricarmen{box-shadow:0 5px 0 #4e2f6a,0 0 18px rgba(201,165,234,.45)}
+.boton-bases.boton-maricarmen.bloqueado{box-shadow:0 5px 0 #171b24}
+.boton-compartir{box-shadow:0 5px 0 #8a1a5c,0 0 18px rgba(220,39,67,.45)}
+.resposta.correcta{box-shadow:0 5px 0 #0b3d2b,0 0 16px rgba(53,197,138,.45)}
+.resposta.incorrecta{box-shadow:0 5px 0 #4a1c26,0 0 16px rgba(237,113,132,.4)}
+button:active:not(:disabled),.boton-bases:active{transform:translateY(4px)}
+.botao-principal:active,.idioma-azul:active{box-shadow:0 1px 0 #0d4677,0 0 10px rgba(101,181,255,.35)}
+.idioma-branco:active,.botao-secundario:active{box-shadow:0 1px 0 #a9c3dc}
+.boton-bases:active,.boton-ranking-portada:active,.boton-musica:active,.resposta:active:not(:disabled){box-shadow:0 1px 0 #121a28}
+.boton-bases.boton-maricarmen:active{box-shadow:0 1px 0 #4e2f6a}
+.boton-compartir:active{box-shadow:0 1px 0 #8a1a5c}
+.botao-secundario{margin-top:14px}
+.respostas{gap:14px}
 </style>
 </head>
 

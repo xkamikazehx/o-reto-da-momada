@@ -23,9 +23,12 @@ canvas{display:block;width:100%;height:auto;border-radius:18px;border:1px solid 
 .regras div{margin:5px 0}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:15px 17px;font-weight:bold;width:100%;margin-top:12px;background:var(--azul);color:#fff}
 button:hover{background:#104d80}
-button:active{transform:scale(.98)}
+button{transition:transform .1s,box-shadow .1s;box-shadow:0 5px 0 #0d4677,0 0 18px rgba(101,181,255,.45)}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #0d4677,0 0 10px rgba(101,181,255,.35)}
 .secundario{background:#fff;color:var(--azul)}
 .secundario:hover{background:#e8eef6}
+.secundario{box-shadow:0 5px 0 #a9c3dc,0 0 14px rgba(255,255,255,.28);margin-top:14px}
+.secundario:active{box-shadow:0 1px 0 #a9c3dc}
 .grande{font-size:34px;font-weight:bold;color:#ffd166;margin:6px 0}
 .axuda{color:var(--suave);font-size:13px;margin-top:10px;text-align:center}
 </style>

@@ -108,6 +108,16 @@ li {
     background: white;
 }
 
+.volver {
+    box-shadow: 0 5px 0 #a88a45, 0 0 18px rgba(241,210,138,.45);
+    transition: transform .1s, box-shadow .1s;
+}
+
+.volver:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #a88a45;
+}
+
 @media (max-width: 600px) {
     .contenedor {
         padding: 22px 18px;
