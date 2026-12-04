@@ -55,10 +55,11 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #0d4677,0 0 10px rgba
       <h2>Maricarmen vai ao bingo!</h2>
       <p>Axúdaa a chegar sen tropezar coas casas da aldea.</p>
       <div class="regras">
-        <div>🏠 Se choca cunha casa, <strong>perde unha vida</strong>.</div>
-        <div>🦅 Coidado co voitre: voa amodiño, cambia de carril e <strong>quita unha vida</strong>.</div>
+        <div>❤️ Maricarmen ten un corazón. Se choca cunha casa, <strong>o corazón queda baleiro</strong>; se xa estaba baleiro, <strong>queda eliminada</strong>.</div>
+        <div>🦅 Coidado co voitre: voa amodiño, cambia de carril e <strong>fai o mesmo dano ca unha casa</strong>.</div>
         <div>⚰️ Se toca un cadaleito… <strong>adeus, Maricarmen!</strong></div>
-        <div>🎟️ Se colle un cartón de bingo, <strong>gaña unha vida</strong>.</div>
+        <div>🦽 Coa cadeira de rodas vai <strong>a toda velocidade</strong>… pero despois frea!</div>
+        <div>🎟️ Se colle un cartón de bingo, <strong>volve encher o corazón</strong>.</div>
         <div>👉 Toca á esquerda ou á dereita (ou usa as frechas) para movela.</div>
       </div>
       <button onclick="comezar()">XOGAR!</button>
@@ -94,20 +95,25 @@ const ESTRADA_X = 40, ESTRADA_W = 280;
 const CARRIL_W = ESTRADA_W / 3;
 const carrilX = i => ESTRADA_X + CARRIL_W * i + CARRIL_W / 2;
 const XOGADORA_Y = H - 70;
-const VIDAS_INICIO = 3, VIDAS_MAX = 5;
+// 2 = corazón cheo, 1 = corazón baleiro, 0 = eliminada
+const VIDAS_INICIO = 2, VIDAS_MAX = 2;
 
 const FRASES_GOLPE = ["Ai, os meus xeonllos!", "Quen puxo aquí esta casa?!", "Ai, Virxe Santa!", "Que me esnafro!", "Mira que hai sitio!"];
 const FRASES_VOITRE = ["O voitre quería o bolso!", "Fóra, paxarraco!", "Aínda non estou morta!"];
-const FRASES_BINGO = ["BINGO! +1 ❤️", "LIÑA! +1 ❤️", "Cantou bingo! +1 ❤️"];
+const FRASES_BINGO = ["BINGO! ❤️", "LIÑA! ❤️", "Cantou bingo! ❤️"];
 
 let estado = "inicio";
 let carril, xActual, vidas, metros, velocidade, tempo, invencible, axitar, tempoAparicion;
+// Cadeira de rodas: turbo e despois freada
+const TURBO_T = 4, FREO_T = 2.5;
+let turbo = 0, freo = 0;
 let obxectos = [], textos = [], ultimoT = 0, desprazamento = 0;
 
 function comezar() {
   carril = 1; xActual = carrilX(1);
   vidas = VIDAS_INICIO; metros = 0; velocidade = 220; tempo = 0;
   invencible = 0; axitar = 0; tempoAparicion = 0.6;
+  turbo = 0; freo = 0;
   obxectos = []; textos = [];
   document.getElementById("capaInicio").hidden = true;
   document.getElementById("capaFin").hidden = true;
@@ -139,6 +145,12 @@ function aparecer() {
   const libres = [0, 1, 2].sort(() => Math.random() - .5);
   const probBingo = vidas < VIDAS_MAX ? 0.22 : 0.08;
 
+  if (tempo > 4 && turbo === 0 && freo === 0 && Math.random() < .08) {
+    obxectos.push({ tipo:"cadeira", carril:libres[0], y:-60, w:48, h:50 });
+    if (Math.random() < .5) engadirCasa(libres[1]);
+    return;
+  }
+
   if (tempo > 6 && Math.random() < Math.min(.2, .08 + tempo / 250)) {
     const desde = libres[0];
     const ata = desde === 1 ? (Math.random() < .5 ? 0 : 2) : 1;
@@ -169,7 +181,19 @@ function engadirTexto(txt, cor) {
 
 function actualizar(dt) {
   tempo += dt;
-  velocidade = Math.min(520, 220 + tempo * 7);
+  // Velocidade base e efecto da cadeira de rodas
+  const base = Math.min(520, 220 + tempo * 7);
+  let factor = 1;
+  if (turbo > 0) {
+    turbo = Math.max(0, turbo - dt);
+    factor = 1.9;
+    if (turbo === 0) { freo = FREO_T; engadirTexto("Ai, que freo! 🛑", "#ff9f43"); axitar = .2; }
+  } else if (freo > 0) {
+    freo = Math.max(0, freo - dt);
+    factor = .4 + .6 * (1 - freo / FREO_T);
+  }
+  const obxectivo = base * factor;
+  velocidade += (obxectivo - velocidade) * Math.min(1, dt * (turbo > 0 ? 4 : 6));
   metros += velocidade * dt / 40;
   desprazamento = (desprazamento + velocidade * dt) % 40;
   xActual += (carrilX(carril) - xActual) * Math.min(1, dt * 14);
@@ -197,6 +221,13 @@ function actualizar(dt) {
     const choca = xog.x < ox + ow && xog.x + xog.w > ox && xog.y < o.y + o.h - 6 && xog.y + xog.h > o.y + 6;
     if (!choca) continue;
 
+    if (o.tipo === "cadeira") {
+      o.colleito = true;
+      turbo = TURBO_T; freo = 0;
+      engadirTexto("BRRRUM! 🦽 Turbo!", "#7CFFB2");
+      continue;
+    }
+
     if (o.tipo === "bingo") {
       o.colleito = true;
       if (vidas < VIDAS_MAX) { vidas++; engadirTexto(FRASES_BINGO[Math.floor(Math.random()*FRASES_BINGO.length)], "#ffd166"); }
@@ -215,7 +246,7 @@ function actualizar(dt) {
       if (vidas <= 0) rematar();
     }
   }
-  obxectos = obxectos.filter(o => o.y < H + 20 && !(o.colleito && o.tipo === "bingo"));
+  obxectos = obxectos.filter(o => o.y < H + 20 && !(o.colleito && (o.tipo === "bingo" || o.tipo === "cadeira")));
 
   for (const t of textos) { t.vida -= dt; t.y -= 40 * dt; }
   textos = textos.filter(t => t.vida > 0);
@@ -397,9 +428,84 @@ function debuxarVoitre(o) {
   ctx.beginPath(); ctx.moveTo(x - 5, y - 19.5); ctx.lineTo(x - 1, y - 18); ctx.moveTo(x + 5, y - 19.5); ctx.lineTo(x + 1, y - 18); ctx.stroke();
 }
 
+function debuxarCadeiraLateral(cx, cy, escala) {
+  ctx.save();
+  ctx.translate(cx, cy); ctx.scale(escala, escala);
+  ctx.strokeStyle = "#2b2f3a"; ctx.lineWidth = 3; ctx.lineCap = "round";
+  // Respaldo e asas
+  ctx.beginPath(); ctx.moveTo(-8, -22); ctx.lineTo(-6, 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8, -22); ctx.lineTo(-14, -22); ctx.stroke();
+  // Asento
+  ctx.fillStyle = "#1769aa"; ctx.fillRect(-7, -2, 20, 5);
+  ctx.fillRect(-9, -20, 4, 18);
+  // Reposapés
+  ctx.beginPath(); ctx.moveTo(12, 2); ctx.lineTo(16, 14); ctx.lineTo(21, 14); ctx.stroke();
+  // Roda grande
+  ctx.lineWidth = 3; ctx.strokeStyle = "#2b2f3a";
+  ctx.beginPath(); ctx.arc(-2, 12, 13, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#9aa1ad"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(-2, 12, 9, 0, Math.PI * 2); ctx.stroke();
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 4 + tempo * 6;
+    ctx.beginPath(); ctx.moveTo(-2 - Math.cos(a) * 9, 12 - Math.sin(a) * 9); ctx.lineTo(-2 + Math.cos(a) * 9, 12 + Math.sin(a) * 9); ctx.stroke();
+  }
+  // Roda pequena
+  ctx.fillStyle = "#2b2f3a"; ctx.beginPath(); ctx.arc(17, 21, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function debuxarCadeira(o) {
+  const balance = Math.sin(tempo * 5 + o.carril) * 3;
+  const cx = carrilX(o.carril), cy = o.y + o.h / 2 + balance;
+  const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 44);
+  g.addColorStop(0, "rgba(124,255,178,.55)"); g.addColorStop(1, "rgba(124,255,178,0)");
+  ctx.fillStyle = g; ctx.fillRect(cx - 50, cy - 50, 100, 100);
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = "#2ecc71"; ctx.stroke();
+  debuxarCadeiraLateral(cx - 2, cy - 4, .85);
+}
+
+function debuxarCadeiraBaixo(x, y) {
+  // Vista frontal: dúas rodas aos lados e o asento
+  const xiro = tempo * 20;
+  for (const lado of [-1, 1]) {
+    ctx.fillStyle = "#2b2f3a";
+    ctx.beginPath(); ctx.ellipse(x + lado * 20, y - 14, 4.5, 15, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#9aa1ad"; ctx.lineWidth = 1.5;
+    const off = ((xiro + lado * 3) % 10) - 5;
+    ctx.beginPath(); ctx.moveTo(x + lado * 20 - 3, y - 14 + off * 2); ctx.lineTo(x + lado * 20 + 3, y - 14 + off * 2); ctx.stroke();
+  }
+  ctx.fillStyle = "#1769aa";
+  ctx.fillRect(x - 18, y - 24, 36, 6);
+  ctx.fillStyle = "#2b2f3a";
+  ctx.fillRect(x - 10, y - 4, 7, 4); ctx.fillRect(x + 3, y - 4, 7, 4);
+}
+
+function debuxarEfectos(x, y) {
+  if (turbo > 0) {
+    // Liñas de velocidade
+    ctx.strokeStyle = "rgba(124,255,178,.7)"; ctx.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+      const lx = x - 22 + i * 9, ly = y + 6 + ((tempo * 600 + i * 37) % 60);
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 14); ctx.stroke();
+    }
+  } else if (freo > 0) {
+    // Fume da freada
+    for (let i = 0; i < 4; i++) {
+      const fase = (tempo * 2 + i * .25) % 1;
+      ctx.fillStyle = `rgba(220,220,230,${.5 * (1 - fase)})`;
+      ctx.beginPath(); ctx.arc(x + (i % 2 ? 18 : -18), y - 4 + fase * 26, 5 + fase * 8, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
 function debuxarMaricarmen(x, y) {
   if (invencible > 0 && Math.floor(invencible * 12) % 2 === 0) return;
-  const paso = estado === "xogando" ? Math.sin(tempo * 13) : 0;
+  const enCadeira = turbo > 0 || freo > 0;
+  debuxarEfectos(x, y);
+  if (enCadeira) debuxarCadeiraBaixo(x, y);
+  const paso = estado === "xogando" && !enCadeira ? Math.sin(tempo * 13) : 0;
   const bote = Math.abs(paso) * 2;
   y -= bote;
 
@@ -478,11 +584,21 @@ function debuxarCorazon(x, y, cheo) {
 
 function debuxarHUD() {
   ctx.fillStyle = "rgba(16,21,34,.78)";
-  rectRedondo(10, 10, 112, 30, 10); ctx.fill();
+  rectRedondo(10, 10, 40, 30, 10); ctx.fill();
   rectRedondo(W - 112, 10, 102, 30, 10); ctx.fill();
-  for (let i = 0; i < VIDAS_MAX; i++) debuxarCorazon(26 + i * 21, 17, i < vidas);
+  debuxarCorazon(30, 17, vidas >= VIDAS_MAX);
   ctx.fillStyle = "#fff"; ctx.font = "bold 16px Arial"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
   ctx.fillText(Math.floor(metros) + " m", W - 22, 26);
+
+  // Barra da cadeira de rodas
+  if (turbo > 0 || freo > 0) {
+    const t = turbo > 0 ? turbo / TURBO_T : freo / FREO_T;
+    ctx.fillStyle = "rgba(16,21,34,.78)"; rectRedondo(W / 2 - 60, 48, 120, 22, 8); ctx.fill();
+    ctx.fillStyle = turbo > 0 ? "#2ecc71" : "#ff9f43";
+    rectRedondo(W / 2 - 34, 55, 88 * t, 8, 4); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "13px Arial"; ctx.textAlign = "left";
+    ctx.fillText(turbo > 0 ? "🦽" : "🛑", W / 2 - 55, 60);
+  }
 
   for (const t of textos) {
     ctx.globalAlpha = Math.min(1, t.vida * 2);
@@ -501,6 +617,7 @@ function debuxar() {
   for (const o of obxectos) if (o.tipo === "casa") debuxarCasa(o);
   for (const o of obxectos) if (o.tipo === "cadaleito") debuxarCadaleito(o);
   for (const o of obxectos) if (o.tipo === "bingo") debuxarBingo(o);
+  for (const o of obxectos) if (o.tipo === "cadeira") debuxarCadeira(o);
   debuxarMaricarmen(xActual ?? carrilX(1), XOGADORA_Y);
   for (const o of obxectos) if (o.tipo === "voitre") debuxarVoitre(o);
   ctx.restore();
