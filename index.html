@@ -89,12 +89,13 @@ button:active{transform:scale(.98)}
 .idioma-branco{background:white;color:var(--azul);border:2px solid var(--azul)}
 .botao-principal{width:100%;background:var(--azul);color:white;margin-top:15px}
 .botao-principal:hover,.idioma-azul:hover{background:#104d80}
-.boton-compartir{background:#25a35a}
+.boton-compartir{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+#estadoCompartir{font-size:14px;margin:8px 0 0}
 .boton-bases.boton-maricarmen{background:#7b4fa0;border-color:#9b6fc0}
 .boton-bases.boton-maricarmen:hover{background:#68408a}
 .boton-bases.boton-maricarmen.bloqueado{background:#2a2f3d;border-color:#454c5c;color:#9aa3b5}
 .boton-bases.boton-maricarmen.bloqueado small{display:block;font-weight:normal;font-size:12px;margin-top:4px;color:#8a93a6}
-.boton-compartir:hover{background:#1c8148}
+.boton-compartir:hover{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);filter:brightness(.92)}
 .aviso-fondo{position:fixed;inset:0;z-index:20;background:rgba(5,8,20,.78);display:flex;align-items:center;justify-content:center;padding:16px}
 .aviso-caixa{max-width:440px;text-align:center}
 .aviso-icono{font-size:44px;line-height:1;margin-bottom:8px}
@@ -306,6 +307,7 @@ label{display:block;color:var(--suave);margin-top:20px;font-size:14px}
     </div>
     <p id="estadoGardado" role="status" aria-live="polite"></p>
     <button class="botao-principal boton-compartir" id="botonCompartir" onclick="compartirResultado()"></button>
+    <p id="estadoCompartir" role="status" aria-live="polite"></p>
     <a href="maricarmen.html" class="boton-bases boton-maricarmen" id="botonMaricarmen"></a>
     <button class="botao-principal" id="botonVerRanking" onclick="verRanking()"></button>
     <button class="botao-secundario" id="botonInicioResultado" onclick="mostrarPantalla('pantallaIdioma')"></button>
@@ -472,12 +474,17 @@ const textos = {
     avisoComezar:"XA AS LIN, COMEZAR!",
     avisoCancelar:"CANCELAR",
     maricarmen:"👵 XOGAR AO RETO DE MARICARMEN",
-    compartir:"PRESUMIR DO RESULTADO 😎",
-    compartirTexto:[
-      "Fixen {a}/10 en {t} no Reto da Momada 🔔😅 Os vellos xa me andan buscando coas chocas… A ver se ti o fas mellor!",
-      "Fixen {a}/10 en {t} no Reto da Momada 🐓 Nin ben nin mal, coma un galo sen corrida. Seguro que ti o fas peor 😏",
-      "Fixen {a}/10 en {t} no Reto da Momada 🏇 Case me fan lanceiro/a de honra. A que non me superas?",
-      "Fixen 10/10 en {t} no Reto da Momada 👑 Sei máis da Momada ca os propios madamitos. Atréveste?"
+    compartir:"📸 COMPARTIR EN INSTAGRAM",
+    compartirPreparando:"Preparando a túa imaxe…",
+    compartirDescargado:"Gardamos a imaxe no teu móbil. Ábrea en Instagram para publicala!",
+    imaxeTitulo:"O MEU RESULTADO",
+    imaxeAcertos:"ACERTOS",
+    imaxeReto:"Atréveste a superarme?",
+    imaxeFrases:[
+      "Os vellos xa me buscan coas chocas 🔔😅",
+      "Nin ben nin mal: coma un galo sen corrida 🐓",
+      "Case me fan lanceiro/a de honra 🏇",
+      "Sei máis ca os propios madamitos 👑"
     ]
   },
 
@@ -521,12 +528,17 @@ const textos = {
     avisoComezar:"¡YA LAS HE LEÍDO, EMPEZAR!",
     avisoCancelar:"CANCELAR",
     maricarmen:"👵 JUGAR AL RETO DE MARICARMEN",
-    compartir:"PRESUMIR DEL RESULTADO 😎",
-    compartirTexto:[
-      "He hecho {a}/10 en {t} en el Reto da Momada 🔔😅 Los vellos ya me andan buscando con los cencerros… ¡A ver si tú lo haces mejor!",
-      "He hecho {a}/10 en {t} en el Reto da Momada 🐓 Ni bien ni mal, como un gallo sin corrida. Seguro que tú lo haces peor 😏",
-      "He hecho {a}/10 en {t} en el Reto da Momada 🏇 Casi me nombran lanceiro/a de honor. ¿A que no me superas?",
-      "He hecho 10/10 en {t} en el Reto da Momada 👑 Sé más de la Momada que los propios madamitos. ¿Te atreves?"
+    compartir:"📸 COMPARTIR EN INSTAGRAM",
+    compartirPreparando:"Preparando tu imagen…",
+    compartirDescargado:"Hemos guardado la imagen en tu móvil. ¡Ábrela en Instagram para publicarla!",
+    imaxeTitulo:"MI RESULTADO",
+    imaxeAcertos:"ACIERTOS",
+    imaxeReto:"¿Te atreves a superarme?",
+    imaxeFrases:[
+      "Los vellos ya me buscan con los cencerros 🔔😅",
+      "Ni bien ni mal: como un gallo sin corrida 🐓",
+      "Casi me nombran lanceiro/a de honor 🏇",
+      "Sé más que los propios madamitos 👑"
     ]
   }
 };
@@ -971,28 +983,157 @@ function rematarConcurso() {
   document.getElementById("resultadoTempo").textContent = formatarTempo(segundos);
 
   document.getElementById("estadoGardado").textContent = t.gardado;
+  document.getElementById("estadoCompartir").textContent = "";
+  prepararImaxeResultado();
 }
 
-// COMPARTIR O RESULTADO (cunha mensaxe segundo a nota)
-const URL_WEB = "https://xkamikazehx.github.io/o-reto-da-momada/";
+// COMPARTIR O RESULTADO EN INSTAGRAM (imaxe de historia 1080x1920)
+const URL_CURTA = "xkamikazehx.github.io/o-reto-da-momada";
+let imaxeResultado = null;
+let xerandoImaxe = null;
+
+function cargarImaxe(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function textoCentrado(ctx, texto, y, ancho, alto) {
+  const linas = [];
+  let lina = "";
+  for (const p of texto.split(" ")) {
+    const proba = lina ? lina + " " + p : p;
+    if (ctx.measureText(proba).width > ancho && lina) { linas.push(lina); lina = p; }
+    else lina = proba;
+  }
+  linas.push(lina);
+  linas.forEach((l, i) => ctx.fillText(l, 540, y + i * alto));
+}
+
+function rectRedondo(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+async function xerarImaxeResultado() {
+  const t = textos[idioma];
+  const c = document.createElement("canvas");
+  c.width = 1080; c.height = 1920;
+  const ctx = c.getContext("2d");
+
+  const [fondo, logo] = await Promise.all([
+    cargarImaxe("img/fondo.png").catch(() => null),
+    cargarImaxe("img/logo.jpg").catch(() => null)
+  ]);
+
+  ctx.fillStyle = "#0a0a45"; ctx.fillRect(0, 0, 1080, 1920);
+  if (fondo) ctx.drawImage(fondo, 0, 0, 1080, 1920);
+  const sombra = ctx.createLinearGradient(0, 0, 0, 1920);
+  sombra.addColorStop(0, "rgba(10,10,69,.6)");
+  sombra.addColorStop(.5, "rgba(10,10,69,.35)");
+  sombra.addColorStop(1, "rgba(10,10,69,.85)");
+  ctx.fillStyle = sombra; ctx.fillRect(0, 0, 1080, 1920);
+
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+  // Título
+  ctx.font = "bold 92px Arial, Helvetica, sans-serif";
+  ctx.fillStyle = "#fff"; ctx.fillText("O RETO", 540, 180);
+  ctx.fillStyle = "#65b5ff"; ctx.fillText("DA MOMADA", 540, 285);
+
+  // Logo nun círculo
+  if (logo) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(540, 555, 185, 0, Math.PI * 2); ctx.closePath();
+    ctx.fillStyle = "#000"; ctx.fill(); ctx.clip();
+    ctx.drawImage(logo, 352, 366, 376, 378);
+    ctx.restore();
+    ctx.lineWidth = 8; ctx.strokeStyle = "#65b5ff";
+    ctx.beginPath(); ctx.arc(540, 555, 185, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Tarxeta co resultado
+  ctx.fillStyle = "rgba(27,36,53,.94)";
+  rectRedondo(ctx, 110, 810, 860, 770, 50); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = "#344158"; ctx.stroke();
+
+  ctx.fillStyle = "#9dbce0"; ctx.font = "bold 40px Arial, Helvetica, sans-serif";
+  ctx.fillText(t.imaxeTitulo, 540, 895);
+
+  ctx.fillStyle = "#ffd166"; ctx.font = "bold 230px Arial, Helvetica, sans-serif";
+  ctx.fillText(aciertos + "/" + preguntas.length, 540, 1075);
+  ctx.fillStyle = "#b8c3d4"; ctx.font = "bold 40px Arial, Helvetica, sans-serif";
+  ctx.fillText(t.imaxeAcertos, 540, 1210);
+
+  ctx.fillStyle = "#fff"; ctx.font = "bold 84px Arial, Helvetica, sans-serif";
+  ctx.fillText("⏱️ " + formatarTempo(segundos), 540, 1325);
+
+  const nivel = aciertos >= preguntas.length ? 3 : aciertos >= 7 ? 2 : aciertos >= 4 ? 1 : 0;
+  ctx.fillStyle = "#f5f7fb"; ctx.font = "bold 46px Arial, Helvetica, sans-serif";
+  textoCentrado(ctx, t.imaxeFrases[nivel], 1450, 760, 58);
+
+  // Reto e enderezo da web
+  ctx.fillStyle = "rgba(10,10,69,.82)";
+  rectRedondo(ctx, 90, 1625, 900, 205, 40); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 58px Arial, Helvetica, sans-serif";
+  ctx.fillText(t.imaxeReto, 540, 1690);
+  ctx.fillStyle = "#65b5ff"; ctx.font = "bold 36px Arial, Helvetica, sans-serif";
+  ctx.fillText(URL_CURTA, 540, 1775);
+
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  imaxeResultado = new File([blob], "reto-da-momada.png", { type: "image/png" });
+  return imaxeResultado;
+}
+
+// Xérase ao chegar á pantalla final, para que ao premer o botón xa estea lista
+function prepararImaxeResultado() {
+  imaxeResultado = null;
+  xerandoImaxe = xerarImaxeResultado().catch(erro => {
+    console.error("Erro ao xerar a imaxe:", erro);
+    return null;
+  });
+}
 
 async function compartirResultado() {
-  const frases = textos[idioma].compartirTexto;
-  const nivel = aciertos >= 10 ? 3 : aciertos >= 7 ? 2 : aciertos >= 4 ? 1 : 0;
-  const texto = frases[nivel]
-    .replace("{a}", aciertos)
-    .replace("{t}", formatarTempo(segundos));
+  const t = textos[idioma];
+  const estado = document.getElementById("estadoCompartir");
+  estado.textContent = "";
 
-  if (navigator.share) {
+  let ficheiro = imaxeResultado;
+  if (!ficheiro) {
+    estado.textContent = t.compartirPreparando;
+    ficheiro = await xerandoImaxe;
+    estado.textContent = "";
+    if (!ficheiro) return;
+  }
+
+  // No móbil ábrese o menú de compartir coa imaxe: só hai que escoller Instagram
+  if (navigator.canShare && navigator.canShare({ files: [ficheiro] })) {
     try {
-      await navigator.share({ title: "O Reto da Momada", text: texto, url: URL_WEB });
+      await navigator.share({ files: [ficheiro] });
       return;
     } catch (erro) {
       if (erro.name === "AbortError") return;
     }
   }
 
-  window.open("https://wa.me/?text=" + encodeURIComponent(texto + " " + URL_WEB), "_blank", "noopener");
+  // Se o navegador non permite compartir, descárgase a imaxe
+  const ligazon = document.createElement("a");
+  ligazon.href = URL.createObjectURL(ficheiro);
+  ligazon.download = ficheiro.name;
+  document.body.appendChild(ligazon);
+  ligazon.click();
+  ligazon.remove();
+  setTimeout(() => URL.revokeObjectURL(ligazon.href), 5000);
+  estado.textContent = t.compartirDescargado;
 }
 
 async function verRanking() {
