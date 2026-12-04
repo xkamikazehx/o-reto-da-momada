@@ -110,7 +110,7 @@ const FRASES_BINGO = ["BINGO! ❤️", "LIÑA! ❤️", "Cantou bingo! ❤️"];
 let estado = "inicio";
 let carril, xActual, vidas, metros, velocidade, tempo, invencible, axitar, tempoAparicion;
 // Cadeira de rodas: turbo e despois freada
-const TURBO_T = 4, FREO_T = 2.5;
+const TURBO_T = 2, FREO_T = 1.5;
 let turbo = 0, freo = 0;
 let obxectos = [], textos = [], ultimoT = 0, desprazamento = 0;
 
@@ -121,7 +121,10 @@ function comezar() {
   invencible = 0; axitar = 0; tempoAparicion = 0.6;
   turbo = 0; freo = 0;
   obxectos = []; textos = [];
-  faseCasa = false; saidaFeita = false; axentes = []; impactos = []; derrotados = 0; portaRota = false; taboas = [];
+  faseCasa = false; saidaFeita = false; axentes = [];
+  // Unha cadeira de rodas xusto ao comezar, no carril de Maricarmen
+  obxectos.push({ tipo:"cadeira", carril:1, y:-40, w:48, h:50 });
+  tempoAparicion = 2.2; impactos = []; derrotados = 0; portaRota = false; taboas = [];
   document.getElementById("capaInicio").hidden = true;
   document.getElementById("capaFin").hidden = true;
   estado = "xogando";
