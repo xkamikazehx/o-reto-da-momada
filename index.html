@@ -10,6 +10,13 @@
 <meta property="og:title" content="O Reto da Momada">
 <meta property="og:description" content="Pon a proba os teus coñecementos sobre o Entroido de Aguasantas.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://xkamikazehx.github.io/o-reto-da-momada/">
+<meta property="og:image" content="https://xkamikazehx.github.io/o-reto-da-momada/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo da Asociación Cultural Entroido de Aguasantas">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://xkamikazehx.github.io/o-reto-da-momada/img/compartir.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
 
 <style>
@@ -82,6 +89,8 @@ button:active{transform:scale(.98)}
 .idioma-branco{background:white;color:var(--azul);border:2px solid var(--azul)}
 .botao-principal{width:100%;background:var(--azul);color:white;margin-top:15px}
 .botao-principal:hover,.idioma-azul:hover{background:#104d80}
+.boton-compartir{background:#25a35a}
+.boton-compartir:hover{background:#1c8148}
 .botao-secundario{width:100%;background:white;color:var(--azul);margin-top:10px}
 
 .boton-bases{
@@ -271,6 +280,7 @@ label{display:block;color:var(--suave);margin-top:20px;font-size:14px}
       <div class="info-caixa"><small id="etiquetaResultadoTempo"></small><strong id="resultadoTempo">00:00</strong></div>
     </div>
     <p id="estadoGardado" role="status" aria-live="polite"></p>
+    <button class="botao-principal boton-compartir" id="botonCompartir" onclick="compartirResultado()"></button>
     <button class="botao-principal" id="botonVerRanking" onclick="verRanking()"></button>
     <button class="botao-secundario" id="botonInicioResultado" onclick="mostrarPantalla('pantallaIdioma')"></button>
   </div>
@@ -429,7 +439,14 @@ const textos = {
     silenciarMusica:"Silenciar a música",
     activarMusica:"Activar a música",
     erroConexion:"Non se puido conectar coa clasificación. Inténtao de novo.",
-    preguntaNumero:"PREGUNTA"
+    preguntaNumero:"PREGUNTA",
+    compartir:"PRESUMIR DO RESULTADO 😎",
+    compartirTexto:[
+      "Fixen {a}/10 en {t} no Reto da Momada 🔔😅 Os vellos xa me andan buscando coas chocas… A ver se ti o fas mellor!",
+      "Fixen {a}/10 en {t} no Reto da Momada 🐓 Nin ben nin mal, coma un galo sen corrida. Seguro que ti o fas peor 😏",
+      "Fixen {a}/10 en {t} no Reto da Momada 🏇 Case me fan lanceiro/a de honra. A que non me superas?",
+      "Fixen 10/10 en {t} no Reto da Momada 👑 Sei máis da Momada ca os propios madamitos. Atréveste?"
+    ]
   },
 
   es: {
@@ -465,7 +482,14 @@ const textos = {
     silenciarMusica:"Silenciar la música",
     activarMusica:"Activar la música",
     erroConexion:"No se ha podido conectar con la clasificación. Inténtalo de nuevo.",
-    preguntaNumero:"PREGUNTA"
+    preguntaNumero:"PREGUNTA",
+    compartir:"PRESUMIR DEL RESULTADO 😎",
+    compartirTexto:[
+      "He hecho {a}/10 en {t} en el Reto da Momada 🔔😅 Los vellos ya me andan buscando con los cencerros… ¡A ver si tú lo haces mejor!",
+      "He hecho {a}/10 en {t} en el Reto da Momada 🐓 Ni bien ni mal, como un gallo sin corrida. Seguro que tú lo haces peor 😏",
+      "He hecho {a}/10 en {t} en el Reto da Momada 🏇 Casi me nombran lanceiro/a de honor. ¿A que no me superas?",
+      "He hecho 10/10 en {t} en el Reto da Momada 👑 Sé más de la Momada que los propios madamitos. ¿Te atreves?"
+    ]
   }
 };
 
@@ -586,6 +610,7 @@ function actualizarTextos() {
   document.getElementById("botonActualizar").textContent = t.actualizar;
   document.getElementById("botonVolver").textContent = t.volver;
   document.getElementById("botonReintentar").textContent = t.reintentar;
+  document.getElementById("botonCompartir").textContent = t.compartir;
   actualizarBotonMusica();
 }
 
@@ -854,6 +879,28 @@ function rematarConcurso() {
   document.getElementById("resultadoTempo").textContent = formatarTempo(segundos);
 
   document.getElementById("estadoGardado").textContent = t.gardado;
+}
+
+// COMPARTIR O RESULTADO (cunha mensaxe segundo a nota)
+const URL_WEB = "https://xkamikazehx.github.io/o-reto-da-momada/";
+
+async function compartirResultado() {
+  const frases = textos[idioma].compartirTexto;
+  const nivel = aciertos >= 10 ? 3 : aciertos >= 7 ? 2 : aciertos >= 4 ? 1 : 0;
+  const texto = frases[nivel]
+    .replace("{a}", aciertos)
+    .replace("{t}", formatarTempo(segundos));
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "O Reto da Momada", text: texto, url: URL_WEB });
+      return;
+    } catch (erro) {
+      if (erro.name === "AbortError") return;
+    }
+  }
+
+  window.open("https://wa.me/?text=" + encodeURIComponent(texto + " " + URL_WEB), "_blank", "noopener");
 }
 
 async function verRanking() {
