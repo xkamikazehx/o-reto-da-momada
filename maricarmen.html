@@ -1684,6 +1684,19 @@ if (!desbloqueado) {
   document.getElementById("capaBloqueo").hidden = false;
 }
 
+// Atallo para ver só a escena final: maricarmen.html#final
+if (location.hash === "#final" && desbloqueado) {
+  document.getElementById("capaInicio").hidden = true;
+  carril = 1; xActual = carrilX(1); vidas = 0; metros = METROS_CASA; tempo = 0;
+  obxectos = []; textos = []; axentes = []; derrotados = 0;
+  faseCasa = true; portaRota = true;
+  const verFinal = () => { document.removeEventListener("pointerdown", verFinal); audio(); comezarSaida(); };
+  estado = "pausa";
+  document.getElementById("capaFin").hidden = true;
+  textos.push({ txt: "Toca para ver a escena final", cor: "#fff", x: W / 2, y: H / 2, vida: 999 });
+  document.addEventListener("pointerdown", verFinal);
+}
+
 requestAnimationFrame(bucle);
 </script>
 </body>
