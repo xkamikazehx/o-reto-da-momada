@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>O Reto de Maricarmen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{--azul:#1769aa;--panel:#1b2435;--texto:#f5f7fb;--suave:#b8c3d4;--borde:#344158}
 *{box-sizing:border-box}
@@ -60,6 +62,8 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #0d4677,0 0 10px rgba
         <div>⚰️ Se toca un cadaleito… <strong>adeus, Maricarmen!</strong></div>
         <div>🦽 Coa cadeira de rodas vai <strong>a toda velocidade</strong>… pero despois frea!</div>
         <div>🎟️ Se colle un cartón de bingo, <strong>volve encher o corazón</strong>.</div>
+        <div>🏢 Aos 150 m chega ao seu piso… e <strong>terá que defendelo</strong>!</div>
+        <div>🕹️ Na casa: co <strong>dedo dereito</strong> apunta e co <strong>esquerdo</strong> dispara (no ordenador, rato e clic).</div>
         <div>👉 Toca á esquerda ou á dereita (ou usa as frechas) para movela.</div>
       </div>
       <button onclick="comezar()">XOGAR!</button>
@@ -72,6 +76,7 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #0d4677,0 0 10px rgba
       <h2 id="tituloFin">Maricarmen non pode máis!</h2>
       <p>Chegou a</p>
       <div class="grande" id="metrosFinais">0 m</div>
+      <p id="extraFin"></p>
       <p id="fraseFinal"></p>
       <button onclick="comezar()">VOLVER A XOGAR</button>
       <button class="secundario" onclick="location.href='index.html'">VOLVER AO INICIO</button>
@@ -115,6 +120,7 @@ function comezar() {
   invencible = 0; axitar = 0; tempoAparicion = 0.6;
   turbo = 0; freo = 0;
   obxectos = []; textos = [];
+  faseCasa = false; axentes = []; impactos = []; derrotados = 0; portaRota = false; taboas = [];
   document.getElementById("capaInicio").hidden = true;
   document.getElementById("capaFin").hidden = true;
   estado = "xogando";
@@ -126,13 +132,30 @@ function mover(dir) {
 }
 
 document.addEventListener("keydown", e => {
+  if (estado === "disparos") {
+    if (e.key.startsWith("Arrow")) { teclasMira[e.key] = true; e.preventDefault(); }
+    if (e.key === " " || e.key === "Enter") { disparar(); e.preventDefault(); }
+    return;
+  }
   if (e.key === "ArrowLeft" || e.key === "a") mover(-1);
   if (e.key === "ArrowRight" || e.key === "d") mover(1);
 });
-lenzo.addEventListener("pointerdown", e => {
+document.addEventListener("keyup", e => { teclasMira[e.key] = false; });
+function puntoLenzo(e) {
   const r = lenzo.getBoundingClientRect();
-  mover(e.clientX - r.left < r.width / 2 ? -1 : 1);
+  return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+}
+lenzo.addEventListener("pointerdown", e => {
+  const p = puntoLenzo(e);
+  if (estado === "disparos") { e.preventDefault(); controlAbaixo(e, p); return; }
+  mover(p.x < W / 2 ? -1 : 1);
 });
+lenzo.addEventListener("pointermove", e => {
+  if (estado !== "disparos") return;
+  e.preventDefault(); controlMovido(e, puntoLenzo(e));
+});
+lenzo.addEventListener("pointerup", e => controlArriba(e));
+lenzo.addEventListener("pointercancel", e => controlArriba(e));
 
 const COR_CASAS = [
   { parede:"#f2ead8", tellado:"#b5462f" },
@@ -195,6 +218,7 @@ function actualizar(dt) {
   const obxectivo = base * factor;
   velocidade += (obxectivo - velocidade) * Math.min(1, dt * (turbo > 0 ? 4 : 6));
   metros += velocidade * dt / 40;
+  if (!faseCasa && metros >= METROS_CASA) { metros = METROS_CASA; iniciarChegada(); return; }
   desprazamento = (desprazamento + velocidade * dt) % 40;
   xActual += (carrilX(carril) - xActual) * Math.min(1, dt * 14);
   invencible = Math.max(0, invencible - dt);
@@ -256,10 +280,13 @@ function rematar(motivo) {
   estado = "fin";
   const m = Math.floor(metros);
   let frase;
-  document.getElementById("iconoFin").textContent = motivo === "cadaleito" ? "⚰️👻" : "🧓💫";
+  document.getElementById("iconoFin").textContent = motivo === "cadaleito" ? "⚰️👻" : motivo === "desaloxo" ? "🏢🚨" : "🧓💫";
   document.getElementById("tituloFin").textContent = motivo === "cadaleito"
-    ? "Maricarmen tocou o cadaleito!" : "Maricarmen non pode máis!";
-  if (motivo === "cadaleito") frase = "Ía tan feliz ao bingo… e mira. Agora canta os números dende o ceo 😇";
+    ? "Maricarmen tocou o cadaleito!" : motivo === "desaloxo" ? "Desaloxaron a Maricarmen!" : "Maricarmen non pode máis!";
+  document.getElementById("extraFin").textContent = faseCasa ? "e botou fóra a " + derrotados + (derrotados === 1 ? " axente" : " axentes") : "";
+  if (motivo === "desaloxo") frase = derrotados >= 20 ? "Resistiu coma unha raíña. O barrio enteiro está orgulloso 👑"
+    : derrotados >= 8 ? "Deu guerra de verdade… pero eran demasiados 💪" : "Botárona ao rellano en bata e zapatillas 🥿";
+  else if (motivo === "cadaleito") frase = "Ía tan feliz ao bingo… e mira. Agora canta os números dende o ceo 😇";
   else if (m < 150) frase = "Nin chegou á fonte. Hoxe non hai bingo para ela 😅";
   else if (m < 400) frase = "Chegou á praza, pero o bingo pechou xa 🙃";
   else if (m < 800) frase = "Case! Xa se oían os números dende a porta 🎱";
@@ -268,6 +295,717 @@ function rematar(motivo) {
   document.getElementById("fraseFinal").textContent = frase;
   setTimeout(() => { document.getElementById("capaFin").hidden = false; }, 500);
 }
+
+/* ---------- FASE 2: DEFENDER O PISO (primeira persoa) ---------- */
+const METROS_CASA = 150;
+let CARTEL_PISO = "BARRIO DE RETIRO";
+const BALAS_MAX = 5;
+const SOFA_Y = 470;                 // borde superior do respaldo do sofá
+const BOTON_DISPARO = { x: 64, y: 548, r: 40 };
+const JOYSTICK = { x: 292, y: 544, r: 46 };
+const ENTRADAS = [
+  { x: 180, y: 368, s: .4 },    // porta do piso
+  { x: 40,  y: 352, s: .48 },   // balcón esquerdo
+  { x: 320, y: 352, s: .48 }    // balcón dereito
+];
+const FRASES_DISPARO = ["Desta casa non me move ninguén!", "Aquí mando eu!", "Fóra do meu piso!", "Levo 50 anos aquí!"];
+const FRASES_AXENTE = ["Ai!", "Retirada!", "Mamá!", "Isto non o pagan!"];
+const FRASES_DESALOXO = ["Que me botan!", "Ai, que entran!", "Isto é un atropelo!"];
+
+let faseCasa = false, axentes = [], derrotados = 0, balas = BALAS_MAX, recargando = 0;
+let miraX = W / 2, miraY = 300, retroceso = 0, fogonazo = 0, impactos = [], aparicionAxente = 0;
+let joy = { id: null, dx: 0, dy: 0 }, disparoPremido = 0, tactil = false, teclasMira = {};
+
+function chegarACasa() {
+  faseCasa = true;
+  estado = "pausa";
+  turbo = 0; freo = 0; invencible = 0; axitar = 0;
+  comezarEscena();
+}
+
+function comezarDisparos() {
+  axentes = []; impactos = []; textos = [];
+  derrotados = 0; balas = BALAS_MAX; recargando = 0;
+  aparicionAxente = .8; miraX = W / 2; miraY = 300;
+  joy = { id: null, dx: 0, dy: 0 };
+  estado = "disparos";
+}
+
+/* Escena do desaloxo: porta tapiada que a policía derruba */
+let escenaT = 0, portaRota = true, golpePorta = 0, taboas = [], eventosEscena = {};
+
+function comezarEscena() {
+  axentes = []; impactos = []; textos = []; taboas = [];
+  escenaT = 0; portaRota = false; golpePorta = 0; eventosEscena = {};
+  balas = BALAS_MAX; recargando = 0;
+  estado = "escena";
+}
+
+function eventoEscena(nome, t, fn) {
+  if (escenaT >= t && !eventosEscena[nome]) { eventosEscena[nome] = true; fn(); }
+}
+
+const ESCENA_FIN = 4.8, ESCENA_ROMPE = 3.3;
+
+function actualizarEscena(dt) {
+  escenaT += dt; tempo += dt;
+  axitar = Math.max(0, axitar - dt);
+  golpePorta = Math.max(0, golpePorta - dt);
+  for (const [n, t] of [["g1", 1.2], ["g2", 1.9], ["g3", 2.6]]) {
+    eventoEscena(n, t, () => { golpePorta = .28; axitar = .1; });
+  }
+  eventoEscena("rompe", ESCENA_ROMPE, () => {
+    portaRota = true; axitar = .4;
+    for (let i = 0; i < 9; i++) taboas.push({ x: 160 + Math.random() * 40, y: 250 + i * 14, vx: (Math.random() - .5) * 280, vy: 40 + Math.random() * 180, r: Math.random() * 3, vr: (Math.random() - .5) * 10, t: 1.3 });
+    axentes.push({ entrada: ENTRADAS[0], p: 0, vida: 1, escudo: false, destinoX: 180, duracion: 6, caendo: 0, golpe: 0, fase: 0, quieto: true });
+  });
+  // O primeiro axente avanza un pouco pola porta
+  if (portaRota && axentes[0] && axentes[0].quieto) axentes[0].p = Math.min(.08, (escenaT - ESCENA_ROMPE) * .07);
+  for (const tb of taboas) { tb.x += tb.vx * dt; tb.y += tb.vy * dt; tb.vy += 380 * dt; tb.r += tb.vr * dt; tb.t -= dt; }
+  taboas = taboas.filter(tb => tb.t > 0);
+  if (escenaT >= ESCENA_FIN) {
+    const primeiro = axentes[0];
+    comezarDisparos();
+    if (primeiro) { primeiro.quieto = false; axentes.push(primeiro); }
+  }
+}
+
+function debuxarPortaTapiada() {
+  const sx = golpePorta > 0 ? (Math.random() - .5) * 6 : 0;
+  ctx.save(); ctx.translate(sx, 0);
+  ctx.fillStyle = "#5e381c"; ctx.fillRect(156, 238, 48, 142);
+  ctx.strokeStyle = "#3a2716"; ctx.lineWidth = 2; ctx.strokeRect(162, 246, 36, 56); ctx.strokeRect(162, 312, 36, 60);
+  ctx.fillStyle = "#d9b45a"; ctx.beginPath(); ctx.arc(197, 312, 3, 0, Math.PI * 2); ctx.fill();
+  const solta = Object.keys(eventosEscena).filter(k => k[0] === "g").length;
+  for (let i = 0; i < 5; i++) {
+    const y = 256 + i * 26, ang = (i % 2 ? -.18 : .14) + (i < solta ? (i % 2 ? -.1 : .12) : 0);
+    ctx.save(); ctx.translate(180, y); ctx.rotate(ang);
+    ctx.fillStyle = "#b48a5a"; ctx.fillRect(-36, -6, 72, 12);
+    ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 1; ctx.strokeRect(-36, -6, 72, 12);
+    ctx.fillStyle = "#555"; ctx.beginPath(); ctx.arc(-30, 0, 1.8, 0, Math.PI * 2); ctx.arc(30, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // Puntais de madeira apoiados no chan
+  ctx.fillStyle = "#8a6238"; ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 1;
+  for (const [x0, x1] of [[132, 168], [228, 192]]) {
+    ctx.save(); ctx.translate(x0, 392);
+    const ang = Math.atan2(300 - 392, x1 - x0), lonx = Math.hypot(x1 - x0, 300 - 392);
+    ctx.rotate(ang); ctx.fillRect(0, -5, lonx, 10); ctx.strokeRect(0, -5, lonx, 10);
+    ctx.restore();
+  }
+  ctx.fillStyle = "#6b4426"; ctx.fillRect(126, 388, 14, 8); ctx.fillRect(220, 388, 14, 8);
+  ctx.restore();
+}
+
+function debuxarTaboas() {
+  for (const tb of taboas) {
+    ctx.save(); ctx.translate(tb.x, tb.y); ctx.rotate(tb.r);
+    ctx.fillStyle = "#b48a5a"; ctx.fillRect(-30, -5, 60, 10);
+    ctx.restore();
+  }
+}
+
+/* Pintadas nas paredes */
+function simboloOkupa(x, y, r, cor) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = cor; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.shadowColor = cor; ctx.shadowBlur = 2;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+  // Raio en zigzag que atravesa o círculo, con punta de frecha
+  const pt = (a, b) => [a * r, b * r];
+  const camino = [pt(-1.15, 1.15), pt(.2, .12), pt(-.2, -.12), pt(1.15, -1.15)];
+  ctx.beginPath(); ctx.moveTo(...camino[0]); for (const q of camino.slice(1)) ctx.lineTo(...q); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(...pt(1.15, -1.15)); ctx.lineTo(...pt(.65, -1.1));
+  ctx.moveTo(...pt(1.15, -1.15)); ctx.lineTo(...pt(1.1, -.65));
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Cartel de cartón feito a man, pegado con cinta
+function carton(linas, cx, cy, w, hh, ang, cores) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+  // Sombra e bordo irregular
+  const bordo = [[-w/2, -hh/2], [-w/2 + w*.3, -hh/2 - 1.5], [w/2 - 4, -hh/2 + 1], [w/2, -hh/2 + 3],
+                 [w/2 + 1, hh/2 - 2], [w/2 - w*.35, hh/2 + 1.5], [-w/2 + 3, hh/2], [-w/2 - 1, hh/2 - 4]];
+  const camino = dx => { ctx.beginPath(); bordo.forEach(([x, y], k) => k ? ctx.lineTo(x + dx, y + dx) : ctx.moveTo(x + dx, y + dx)); ctx.closePath(); };
+  ctx.fillStyle = "rgba(0,0,0,.25)"; camino(2.5); ctx.fill();
+  ctx.fillStyle = "#c9a46a"; camino(0); ctx.fill();
+  ctx.strokeStyle = "#a07c45"; ctx.lineWidth = 1.2; ctx.stroke();
+  // Ondas do cartón
+  ctx.strokeStyle = "rgba(120,85,40,.18)"; ctx.lineWidth = 1;
+  for (let x = -w/2 + 4; x < w/2; x += 5) { ctx.beginPath(); ctx.moveTo(x, -hh/2 + 2); ctx.lineTo(x, hh/2 - 2); ctx.stroke(); }
+  // Cinta adhesiva nas esquinas
+  ctx.fillStyle = "rgba(235,228,200,.85)";
+  for (const lado of [-1, 1]) { ctx.save(); ctx.translate(lado * (w/2 - 4), -hh/2 + 1); ctx.rotate(lado * .6); ctx.fillRect(-8, -3, 16, 6); ctx.restore(); }
+  // Texto a rotulador
+  const tam = Math.min(15, (hh - 8) / linas.length * .82);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  linas.forEach((l, k) => {
+    let t = tam; ctx.font = `${t}px "Permanent Marker", "Comic Sans MS", cursive`;
+    while (ctx.measureText(l).width > w - 10 && t > 6) { t -= .5; ctx.font = `${t}px "Permanent Marker", "Comic Sans MS", cursive`; }
+    ctx.fillStyle = cores[k % cores.length];
+    ctx.fillText(l, (k % 2 ? 1.5 : -1), -hh/2 + (k + .5) * (hh / linas.length) + 1);
+  });
+  ctx.restore();
+}
+
+// Grafiti con spray e pingas de pintura
+function spray(texto, x, y, tam, cor) {
+  ctx.font = `900 ${tam}px Impact, "Arial Black", Arial, sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.shadowColor = cor; ctx.shadowBlur = 2.5;
+  ctx.fillStyle = cor; ctx.fillText(texto, x, y);
+  ctx.shadowBlur = 0;
+  const ancho = ctx.measureText(texto).width;
+  for (let i = 0; i < Math.floor(ancho / 9); i++) {
+    const dx = x - ancho / 2 + 4 + ((i * 29) % Math.max(1, ancho - 8)), l = 3 + (i * 11) % 9;
+    ctx.fillRect(dx, y + tam * .35, 1.4, l);
+    ctx.beginPath(); ctx.arc(dx + .7, y + tam * .35 + l, 1.2, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function debuxarPintadas() {
+  carton(["GRANDES TENEDORES", "FUERA DE MADRID"], 180, 141, 150, 34, -.03, ["#1b1b1b", "#c62828"]);
+  // Grafiti na parede esquerda, seguindo a perspectiva da parede
+  ctx.save();
+  ctx.transform(1, .7, 0, 1, 0, 0);
+  spray("FUERA", 40, 72, 17, "#c62828");
+  spray("FONDOS", 40, 92, 15, "#c62828");
+  spray("BUITRE", 40, 112, 17, "#c62828");
+  ctx.restore();
+  // Bandeira okupa de tea colgada na parede dereita
+  ctx.save();
+  ctx.transform(1, -.55, 0, 1, 0, 0);
+  const bx = 296, by = 88 + 296 * .55;
+  ctx.fillStyle = "#111"; ctx.beginPath();
+  ctx.moveTo(bx, by); ctx.lineTo(bx + 44, by); ctx.lineTo(bx + 44, by + 38); ctx.quadraticCurveTo(bx + 22, by + 44, bx, by + 38); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#d9b45a"; ctx.beginPath(); ctx.arc(bx + 2, by + 2, 2, 0, Math.PI * 2); ctx.arc(bx + 42, by + 2, 2, 0, Math.PI * 2); ctx.fill();
+  simboloOkupa(bx + 22, by + 20, 12, "#f2ead8");
+  ctx.restore();
+}
+
+function novoAxente() {
+  const e = ENTRADAS[Math.floor(Math.random() * ENTRADAS.length)];
+  const escudo = derrotados > 4 && Math.random() < .4;
+  axentes.push({
+    entrada: e, p: 0, vida: escudo ? 2 : 1, escudo,
+    destinoX: 60 + Math.random() * 240,
+    duracion: Math.max(2.8, 6.2 - derrotados * .09) * (.85 + Math.random() * .3),
+    caendo: 0, golpe: 0, fase: Math.random() * 6
+  });
+}
+
+// Os axentes avanzan ata o sofá; os pés quedan detrás del ao chegar
+function posAxente(a) {
+  const p = a.p, e = a.entrada;
+  return {
+    x: e.x + (a.destinoX - e.x) * p,
+    y: e.y + (SOFA_Y + 60 - e.y) * p * p,
+    s: e.s + (1.45 - e.s) * p * p
+  };
+}
+
+function disparar() {
+  if (estado !== "disparos" || recargando > 0) return;
+  if (balas <= 0) { recargando = 1.2; return; }
+  balas--; retroceso = 1; fogonazo = .08; disparoPremido = .15;
+  if (balas === 0) recargando = 1.2;
+  const x = miraX, y = miraY;
+  if (y > SOFA_Y) { impactos.push({ x, y, t: .3, txt: "" }); return; }
+
+  // O axente máis próximo á cámara recibe o disparo
+  const ordenados = axentes.filter(a => !a.caendo).sort((a, b) => b.p - a.p);
+  for (const a of ordenados) {
+    const { x: ax, y: ay, s } = posAxente(a);
+    const ancho = 30 * s, alto = 128 * s;
+    if (x > ax - ancho && x < ax + ancho && y > ay - alto && y < ay) {
+      a.vida--; a.golpe = .15;
+      impactos.push({ x, y, t: .35, txt: "POW!" });
+      if (a.vida <= 0) {
+        a.caendo = .7; derrotados++;
+        textos.push({ txt: FRASES_AXENTE[Math.floor(Math.random() * FRASES_AXENTE.length)], cor: "#ffd166", x: ax, y: ay - alto - 10, vida: .9 });
+        if (derrotados % 5 === 0) textos.push({ txt: FRASES_DISPARO[Math.floor(Math.random() * FRASES_DISPARO.length)], cor: "#7CFFB2", x: W / 2, y: 150, vida: 1.4 });
+      } else {
+        a.escudoRoto = true;
+        textos.push({ txt: "Escudo roto!", cor: "#9dbce0", x: ax, y: ay - alto - 10, vida: .8 });
+      }
+      return;
+    }
+  }
+  impactos.push({ x, y, t: .3, txt: "" });
+}
+
+/* Controis: dedo dereito apunta (joystick), dedo esquerdo dispara */
+function dentro(p, c, extra) { return Math.hypot(p.x - c.x, p.y - c.y) <= c.r + extra; }
+
+function controlAbaixo(e, p) {
+  if (e.pointerType === "touch" || e.pointerType === "pen") {
+    tactil = true;
+    if (p.x >= W / 2) { joy.id = e.pointerId; joy.cx = p.x; joy.cy = p.y; joy.dx = 0; joy.dy = 0; }
+    else disparar();
+  } else {
+    // Rato: apunta onde está o punteiro e dispara ao premer
+    miraX = p.x; miraY = p.y; disparar();
+  }
+}
+
+function controlMovido(e, p) {
+  if (e.pointerId === joy.id) {
+    const dx = p.x - joy.cx, dy = p.y - joy.cy, d = Math.hypot(dx, dy), max = JOYSTICK.r;
+    const f = d > max ? max / d : 1;
+    joy.dx = dx * f / max; joy.dy = dy * f / max;
+  } else if (e.pointerType === "mouse") { miraX = p.x; miraY = p.y; }
+}
+
+function controlArriba(e) {
+  if (e.pointerId === joy.id) { joy.id = null; joy.dx = 0; joy.dy = 0; }
+}
+
+function actualizarDisparos(dt) {
+  tempo += dt;
+  retroceso = Math.max(0, retroceso - dt * 6);
+  fogonazo = Math.max(0, fogonazo - dt);
+  disparoPremido = Math.max(0, disparoPremido - dt);
+  axitar = Math.max(0, axitar - dt);
+  if (recargando > 0) { recargando -= dt; if (recargando <= 0) { recargando = 0; balas = BALAS_MAX; } }
+
+  // Mover a mira co joystick ou coas frechas
+  let vx = joy.dx, vy = joy.dy;
+  if (teclasMira.ArrowLeft) vx -= 1;
+  if (teclasMira.ArrowRight) vx += 1;
+  if (teclasMira.ArrowUp) vy -= 1;
+  if (teclasMira.ArrowDown) vy += 1;
+  miraX = Math.max(10, Math.min(W - 10, miraX + vx * 330 * dt));
+  miraY = Math.max(60, Math.min(SOFA_Y + 20, miraY + vy * 330 * dt));
+
+  aparicionAxente -= dt;
+  if (aparicionAxente <= 0) {
+    novoAxente();
+    aparicionAxente = Math.max(.7, 2 - derrotados * .045) * (.8 + Math.random() * .4);
+  }
+
+  for (const a of axentes) {
+    a.golpe = Math.max(0, a.golpe - dt);
+    if (a.caendo) { a.caendo -= dt; continue; }
+    if (a.quieto) continue;
+    a.p += dt / a.duracion;
+    if (a.p >= 1) {
+      a.chegou = true;
+      vidas--; axitar = .4;
+      textos.push({ txt: FRASES_DESALOXO[Math.floor(Math.random() * FRASES_DESALOXO.length)], cor: "#ff8b9b", x: W / 2, y: 230, vida: 1.2 });
+      if (vidas <= 0) { rematar("desaloxo"); return; }
+    }
+  }
+  axentes = axentes.filter(a => !a.chegou && !(a.caendo < 0));
+
+  for (const i of impactos) i.t -= dt;
+  impactos = impactos.filter(i => i.t > 0);
+  for (const t of textos) { t.vida -= dt; t.y -= 30 * dt; }
+  textos = textos.filter(t => t.vida > 0);
+}
+
+/* ---- Debuxo do piso dunha persoa maior ---- */
+function florPapel(x, y) {
+  ctx.fillStyle = "rgba(176,96,110,.35)";
+  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + Math.cos(i * 1.57) * 3, y + Math.sin(i * 1.57) * 3, 2.4, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = "rgba(120,150,90,.4)"; ctx.fillRect(x - .5, y + 4, 1, 5);
+}
+
+function debuxarPiso() {
+  // Teito con lámpada de araña
+  ctx.fillStyle = "#e6dcc4"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#8a7a5a"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(180, 0); ctx.lineTo(180, 58); ctx.stroke();
+  ctx.fillStyle = "#d9b45a";
+  ctx.beginPath(); ctx.ellipse(180, 64, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+  for (const dx of [-20, 0, 20]) { ctx.fillStyle = "#fff6d6"; ctx.beginPath(); ctx.arc(180 + dx, 74, 5, 0, Math.PI * 2); ctx.fill(); }
+
+  // Paredes laterais e de fondo con papel de flores
+  ctx.fillStyle = "#d7cfa6";
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(80, 120); ctx.lineTo(80, 380); ctx.lineTo(0, 600); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(280, 120); ctx.lineTo(280, 380); ctx.lineTo(W, 600); ctx.fill();
+  ctx.fillStyle = "#e9e0b8"; ctx.fillRect(80, 120, 200, 260);
+  for (let y = 132; y < 330; y += 22) for (let x = 92 + (y % 44 ? 11 : 0); x < 278; x += 22) florPapel(x, y);
+  // Zócalo de madeira
+  ctx.fillStyle = "#7a4e2c"; ctx.fillRect(80, 330, 200, 50);
+  ctx.strokeStyle = "rgba(0,0,0,.2)"; ctx.lineWidth = 1;
+  for (let x = 90; x < 280; x += 24) ctx.strokeRect(x, 338, 18, 34);
+
+  // Chan de terrazo e alfombra
+  ctx.fillStyle = "#cbbfa8";
+  ctx.beginPath(); ctx.moveTo(80, 380); ctx.lineTo(280, 380); ctx.lineTo(W, 600); ctx.lineTo(0, 600); ctx.fill();
+  ctx.fillStyle = "rgba(90,70,50,.18)";
+  for (let i = 0; i < 70; i++) { const fx = (i * 53) % 360, fy = 390 + (i * 37) % 210; ctx.fillRect(fx, fy, 3, 2); }
+  ctx.fillStyle = "#7d2633";
+  ctx.beginPath(); ctx.moveTo(130, 400); ctx.lineTo(230, 400); ctx.lineTo(270, 470); ctx.lineTo(90, 470); ctx.fill();
+  ctx.strokeStyle = "#d9b45a"; ctx.lineWidth = 2; ctx.stroke();
+
+  // Porta do piso: tapiada antes do desaloxo, rota despois
+  ctx.fillStyle = "#1c130d"; ctx.fillRect(156, 238, 48, 142);
+  if (!portaRota) debuxarPortaTapiada(); else {
+  ctx.fillStyle = "#5e381c";
+  ctx.beginPath(); ctx.moveTo(204, 238); ctx.lineTo(222, 232); ctx.lineTo(222, 386); ctx.lineTo(204, 380); ctx.fill();
+  ctx.fillStyle = "rgba(220,230,240,.5)"; ctx.fillRect(208, 250, 10, 40);
+  ctx.fillStyle = "#b48a5a";
+  ctx.save(); ctx.translate(166, 378); ctx.rotate(.3); ctx.fillRect(-20, -3, 40, 6); ctx.restore();
+  ctx.save(); ctx.translate(196, 382); ctx.rotate(-.2); ctx.fillRect(-18, -3, 36, 6); ctx.restore();
+  }
+  ctx.strokeStyle = "#5e381c"; ctx.lineWidth = 5; ctx.strokeRect(154, 236, 52, 144);
+
+  // Vitrina con vaixela (esquerda)
+  ctx.fillStyle = "#5e381c"; ctx.fillRect(88, 230, 58, 150);
+  ctx.fillStyle = "#cfe3f2"; ctx.fillRect(93, 236, 48, 70);
+  ctx.strokeStyle = "#5e381c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(117, 236); ctx.lineTo(117, 306); ctx.moveTo(93, 270); ctx.lineTo(141, 270); ctx.stroke();
+  for (const [px, py] of [[100, 252], [128, 252], [100, 286], [128, 286]]) {
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#2f6fb0"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.fillStyle = "#4a2c15"; ctx.fillRect(93, 312, 48, 62);
+  ctx.fillStyle = "#d9b45a"; ctx.fillRect(115, 340, 4, 4);
+
+  // Reloxo de péndulo (dereita)
+  ctx.fillStyle = "#5e381c"; ctx.fillRect(236, 220, 34, 160);
+  ctx.fillStyle = "#f5ecd5"; ctx.beginPath(); ctx.arc(253, 244, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#222"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(253, 244); ctx.lineTo(253, 235); ctx.moveTo(253, 244); ctx.lineTo(259, 247); ctx.stroke();
+  ctx.fillStyle = "#2a1a10"; ctx.fillRect(242, 266, 22, 100);
+  const pend = Math.sin(tempo * 3) * 7;
+  ctx.strokeStyle = "#d9b45a"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(253, 268); ctx.lineTo(253 + pend, 340); ctx.stroke();
+  ctx.fillStyle = "#d9b45a"; ctx.beginPath(); ctx.arc(253 + pend, 344, 6, 0, Math.PI * 2); ctx.fill();
+
+  // Foto de voda
+  ctx.fillStyle = "#d9b45a"; ctx.fillRect(196, 168, 36, 44);
+  ctx.fillStyle = "#c9b79a"; ctx.fillRect(199, 171, 30, 38);
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(208, 184, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(204, 188, 8, 17);
+  ctx.fillStyle = "#333"; ctx.beginPath(); ctx.arc(219, 183, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(215, 187, 8, 18);
+
+  debuxarPintadas();
+
+  // Balcóns con visillos nas paredes laterais
+  for (const lado of [-1, 1]) {
+    const x0 = lado < 0 ? 14 : W - 14, x1 = lado < 0 ? 66 : W - 66;
+    ctx.fillStyle = "#1b2a4a";
+    ctx.beginPath(); ctx.moveTo(x0, 150); ctx.lineTo(x1, 182); ctx.lineTo(x1, 370); ctx.lineTo(x0, 400); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.55)";
+    ctx.beginPath(); ctx.moveTo(x0, 150); ctx.lineTo(x0 + (x1 - x0) * .4, 158); ctx.lineTo(x0 + (x1 - x0) * .32, 390); ctx.lineTo(x0, 400); ctx.fill();
+    ctx.strokeStyle = "#f2ead8"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x0, 150); ctx.lineTo(x1, 182); ctx.lineTo(x1, 370); ctx.lineTo(x0, 400); ctx.closePath(); ctx.stroke();
+  }
+
+  // Mesiña coa televisión antiga e o tapete de ganchillo
+  ctx.fillStyle = "#6b4426"; ctx.fillRect(282, 398, 54, 8); ctx.fillRect(288, 406, 5, 36); ctx.fillRect(325, 406, 5, 36);
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(309, 398, 24, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#4a4038"; rectRedondo(288, 362, 44, 36, 5); ctx.fill();
+  ctx.fillStyle = "#8fb0a8"; rectRedondo(293, 367, 30, 26, 6); ctx.fill();
+  ctx.strokeStyle = "#222"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(304, 362); ctx.lineTo(296, 348); ctx.moveTo(316, 362); ctx.lineTo(324, 348); ctx.stroke();
+
+  // Pota con planta
+  ctx.fillStyle = "#b5462f"; ctx.fillRect(30, 420, 22, 24);
+  ctx.fillStyle = "#3f7a3a";
+  for (const [dx, dy] of [[-8, -6], [6, -10], [-2, -16], [10, -2], [-12, 2]]) { ctx.beginPath(); ctx.ellipse(41 + dx, 418 + dy, 7, 4, dx / 10, 0, Math.PI * 2); ctx.fill(); }
+}
+
+function debuxarSofa() {
+  // Respaldo do sofá en primeiro plano, con tapete de ganchillo
+  const g = ctx.createLinearGradient(0, SOFA_Y, 0, H);
+  g.addColorStop(0, "#8c5a3c"); g.addColorStop(1, "#5e3a24");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(-10, H); ctx.lineTo(-10, SOFA_Y + 24);
+  ctx.quadraticCurveTo(-6, SOFA_Y, 30, SOFA_Y);
+  ctx.lineTo(W - 30, SOFA_Y);
+  ctx.quadraticCurveTo(W + 6, SOFA_Y, W + 10, SOFA_Y + 24);
+  ctx.lineTo(W + 10, H); ctx.fill();
+  // Capitoné
+  ctx.fillStyle = "rgba(0,0,0,.25)";
+  for (let x = 30; x < W; x += 50) for (let y = SOFA_Y + 40; y < H; y += 45) { ctx.beginPath(); ctx.arc(x + (y % 90 ? 25 : 0), y, 3, 0, Math.PI * 2); ctx.fill(); }
+  // Tapete
+  ctx.fillStyle = "#fbf7ee";
+  ctx.beginPath(); ctx.moveTo(130, SOFA_Y - 2); ctx.lineTo(230, SOFA_Y - 2); ctx.lineTo(222, SOFA_Y + 30); ctx.lineTo(138, SOFA_Y + 30); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(200,190,170,.9)"; ctx.lineWidth = 1;
+  for (let x = 140; x < 222; x += 8) { ctx.beginPath(); ctx.arc(x, SOFA_Y + 32, 4, 0, Math.PI); ctx.stroke(); }
+  for (let x = 142; x < 220; x += 12) for (let y = SOFA_Y + 6; y < SOFA_Y + 28; y += 10) { ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.stroke(); }
+}
+
+/* Antidisturbios */
+function debuxarAxente(a) {
+  const { x, y, s } = posAxente(a);
+  ctx.save();
+  ctx.translate(x, y);
+  if (a.caendo) {
+    const c = 1 - a.caendo / .7;
+    ctx.globalAlpha = Math.max(0, 1 - c * 1.2);
+    ctx.rotate(c * 1.3 * (a.destinoX > 180 ? 1 : -1));
+  }
+  ctx.scale(s, s);
+  const paso = a.caendo ? 0 : Math.sin(tempo * 9 + a.fase) * 3;
+  const azul = a.golpe > 0 ? "#fff" : "#1b2a52";
+
+  ctx.fillStyle = "rgba(0,0,0,.25)";
+  ctx.beginPath(); ctx.ellipse(0, 0, 28, 6, 0, 0, Math.PI * 2); ctx.fill();
+  // Pernas con botas e protectores
+  ctx.fillStyle = azul;
+  ctx.fillRect(-15, -48 + paso, 12, 48 - paso); ctx.fillRect(3, -48 - paso, 12, 48 + paso);
+  ctx.fillStyle = "#111";
+  ctx.fillRect(-16, -26 + paso, 14, 14); ctx.fillRect(2, -26 - paso, 14, 14);
+  ctx.fillRect(-18, -6 + paso, 17, 7); ctx.fillRect(1, -6 - paso, 17, 7);
+  // Corpo e chaleco
+  ctx.fillStyle = azul; rectRedondo(-22, -96, 44, 52, 8); ctx.fill();
+  ctx.fillStyle = a.golpe > 0 ? "#ddd" : "#151515"; rectRedondo(-18, -94, 36, 40, 6); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 7px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("POLICÍA", 0, -80);
+  ctx.fillStyle = "#c8a032"; ctx.fillRect(-4, -72, 8, 8);
+  ctx.fillStyle = "#111"; ctx.fillRect(-22, -50, 44, 6);
+  // Ombreiras e brazos
+  ctx.fillStyle = "#111";
+  ctx.beginPath(); ctx.arc(-22, -90, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(22, -90, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = azul; ctx.fillRect(-31, -88, 10, 36); ctx.fillRect(21, -88, 10, 36);
+  ctx.fillStyle = "#111";
+  ctx.beginPath(); ctx.arc(-26, -52, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(26, -52, 6, 0, Math.PI * 2); ctx.fill();
+  // Defensa
+  ctx.fillStyle = "#222"; ctx.save(); ctx.translate(28, -54); ctx.rotate(-.5); ctx.fillRect(-2.5, -34, 5, 36); ctx.restore();
+  // Cabeza con casco e viseira
+  ctx.fillStyle = "#f1c9a5"; ctx.beginPath(); ctx.arc(0, -110, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#16213f";
+  ctx.beginPath(); ctx.arc(0, -114, 18, Math.PI, 0); ctx.fill();
+  ctx.fillRect(-18, -115, 36, 6);
+  ctx.fillStyle = "#c8a032"; ctx.fillRect(-2, -128, 4, 6);
+  // Cara
+  if (a.caendo) {
+    ctx.strokeStyle = "#222"; ctx.lineWidth = 2;
+    for (const ox of [-6, 6]) { ctx.beginPath(); ctx.moveTo(ox - 3, -110); ctx.lineTo(ox + 3, -104); ctx.moveTo(ox + 3, -110); ctx.lineTo(ox - 3, -104); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = "#222";
+    ctx.beginPath(); ctx.arc(-6, -107, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(6, -107, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#222"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-10, -112); ctx.lineTo(-3, -110); ctx.moveTo(10, -112); ctx.lineTo(3, -110); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-5, -99); ctx.lineTo(5, -99); ctx.stroke();
+  }
+  // Viseira transparente
+  ctx.fillStyle = "rgba(170,200,230,.35)"; ctx.strokeStyle = "rgba(220,235,250,.8)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(-17, -110); ctx.lineTo(17, -110); ctx.lineTo(15, -94); ctx.lineTo(-15, -94); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Escudo antidisturbios
+  if (a.escudo && a.vida > 1) {
+    ctx.fillStyle = "rgba(180,210,240,.42)"; ctx.strokeStyle = "#e6eef6"; ctx.lineWidth = 3;
+    rectRedondo(-34, -100, 44, 92, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 9px Arial";
+    ctx.fillText("POLICÍA", -12, -56);
+  }
+  ctx.restore();
+
+  if (a.caendo) {
+    for (let i = 0; i < 3; i++) {
+      const ang = tempo * 6 + i * 2.1;
+      ctx.fillStyle = "#ffd166"; ctx.font = `${Math.round(12 * s)}px Arial`; ctx.textAlign = "center";
+      ctx.fillText("★", x + Math.cos(ang) * 18 * s, y - 130 * s + Math.sin(ang) * 6 * s);
+    }
+  }
+}
+
+function debuxarEscopeta() {
+  // Agachada detrás do sofá mentres recarga
+  const agachada = recargando > 0 ? Math.min(1, recargando * 3, (1.2 - recargando) * 6 + .0) : 0;
+  const px = W / 2 + 6, py = H + 40 + retroceso * 16 + agachada * 140;
+  const ang = Math.atan2(miraX - px, py - miraY);
+  ctx.save();
+  ctx.translate(px, py); ctx.rotate(ang);
+  if (fogonazo > 0) {
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath(); ctx.moveTo(-12, -235); ctx.lineTo(0, -282); ctx.lineTo(12, -235); ctx.lineTo(26, -255); ctx.lineTo(10, -225); ctx.lineTo(-10, -225); ctx.lineTo(-26, -255); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -230, 9, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = "#3a3f4a"; ctx.fillRect(-10, -230, 9, 140); ctx.fillRect(1, -230, 9, 140);
+  ctx.fillStyle = "#5c6370"; ctx.fillRect(-8, -230, 3, 140); ctx.fillRect(3, -230, 3, 140);
+  ctx.fillStyle = "#7a4a26";
+  ctx.beginPath(); ctx.moveTo(-15, -95); ctx.lineTo(15, -95); ctx.lineTo(24, 30); ctx.lineTo(-24, 30); ctx.fill();
+  ctx.fillStyle = "#5e381c"; ctx.fillRect(-15, -100, 30, 8);
+  // Mans de Maricarmen coa rebeca vermella
+  ctx.fillStyle = "#b23a48";
+  ctx.fillRect(-46, -150, 30, 140); ctx.fillRect(18, -70, 30, 120);
+  ctx.fillStyle = "#f1c9a5";
+  ctx.beginPath(); ctx.arc(-16, -150, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(18, -72, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function debuxarMira() {
+  if (recargando > 0) return;
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(miraX, miraY, 13, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#d63a4a"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(miraX - 20, miraY); ctx.lineTo(miraX - 6, miraY);
+  ctx.moveTo(miraX + 6, miraY); ctx.lineTo(miraX + 20, miraY);
+  ctx.moveTo(miraX, miraY - 20); ctx.lineTo(miraX, miraY - 6);
+  ctx.moveTo(miraX, miraY + 6); ctx.lineTo(miraX, miraY + 20);
+  ctx.stroke();
+}
+
+function debuxarControis() {
+  // Botón de disparo (dedo esquerdo)
+  const b = BOTON_DISPARO;
+  ctx.fillStyle = disparoPremido > 0 ? "rgba(214,58,74,.95)" : "rgba(214,58,74,.75)";
+  ctx.beginPath(); ctx.arc(b.x, b.y + (disparoPremido > 0 ? 3 : 0), b.r, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(recargando > 0 ? "…" : "DISPARAR", b.x, b.y + (disparoPremido > 0 ? 3 : 0));
+  // Joystick (dedo dereito)
+  const j = JOYSTICK;
+  ctx.fillStyle = "rgba(16,21,34,.55)"; ctx.beginPath(); ctx.arc(j.x, j.y, j.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  ctx.beginPath(); ctx.arc(j.x + joy.dx * j.r * .6, j.y + joy.dy * j.r * .6, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = "bold 10px Arial";
+  ctx.fillText("APUNTAR", j.x, j.y - j.r - 10);
+}
+
+function debuxarHUDDisparos() {
+  ctx.fillStyle = "rgba(16,21,34,.78)";
+  rectRedondo(10, 10, 40, 30, 10); ctx.fill();
+  rectRedondo(W - 132, 10, 122, 30, 10); ctx.fill();
+  debuxarCorazon(30, 17, vidas >= VIDAS_MAX);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 15px Arial"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  ctx.fillText("👮 " + derrotados + " fóra", W - 22, 26);
+
+  ctx.fillStyle = "rgba(16,21,34,.78)"; rectRedondo(10, 48, 96, 24, 8); ctx.fill();
+  if (recargando > 0) {
+    ctx.fillStyle = "#ffd166"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
+    ctx.fillText("RECARGANDO…", 58, 60);
+  } else {
+    for (let i = 0; i < BALAS_MAX; i++) {
+      ctx.fillStyle = i < balas ? "#d63a4a" : "rgba(255,255,255,.2)";
+      rectRedondo(18 + i * 17, 53, 10, 14, 3); ctx.fill();
+      if (i < balas) { ctx.fillStyle = "#e0b04a"; ctx.fillRect(18 + i * 17, 63, 10, 4); }
+    }
+  }
+
+  for (const i of impactos) {
+    ctx.globalAlpha = Math.min(1, i.t * 4);
+    ctx.fillStyle = "rgba(255,255,255,.6)";
+    ctx.beginPath(); ctx.arc(i.x, i.y, 10 + (1 - i.t) * 14, 0, Math.PI * 2); ctx.fill();
+    if (i.txt) {
+      ctx.font = "bold 18px Arial"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#000";
+      ctx.strokeText(i.txt, i.x, i.y - 22); ctx.fillStyle = "#ffd166"; ctx.fillText(i.txt, i.x, i.y - 22);
+    }
+    ctx.globalAlpha = 1;
+  }
+  for (const t of textos) {
+    ctx.globalAlpha = Math.min(1, t.vida * 2);
+    ctx.font = "bold 17px Arial"; ctx.textAlign = "center";
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)";
+    const tx = Math.max(90, Math.min(W - 90, t.x));
+    ctx.strokeText(t.txt, tx, t.y); ctx.fillStyle = t.cor; ctx.fillText(t.txt, tx, t.y);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function debuxarDisparos() {
+  const enEscena = estado === "escena";
+  ctx.save();
+  if (axitar > 0) ctx.translate((Math.random() - .5) * 12, (Math.random() - .5) * 12);
+  if (enEscena) {
+    // Cámara: achégase á porta e despois afástase cando entra a policía
+    const zoomMax = 1.9;
+    let z = escenaT < ESCENA_ROMPE ? 1.5 + (zoomMax - 1.5) * Math.min(1, escenaT / 2.4)
+      : zoomMax - (zoomMax - 1) * Math.min(1, (escenaT - ESCENA_ROMPE) / (ESCENA_FIN - ESCENA_ROMPE - .3));
+    ctx.translate(180, 310); ctx.scale(z, z); ctx.translate(-180, -310);
+  }
+  debuxarPiso();
+  const orde = [...axentes].sort((a, b) => a.p - b.p);
+  for (const a of orde) debuxarAxente(a);
+  debuxarTaboas();
+  debuxarSofa();
+  if (!enEscena) debuxarEscopeta();
+  ctx.restore();
+  if (enEscena) {
+    const banda = 64 * Math.min(1, escenaT * 3, (ESCENA_FIN - escenaT) * 3);
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, banda); ctx.fillRect(0, H - banda, W, banda);
+    if (axitar > 0) { ctx.fillStyle = `rgba(255,255,255,${axitar * .5})`; ctx.fillRect(0, 0, W, H); }
+    return;
+  }
+  if (axitar > 0) { ctx.fillStyle = `rgba(255,60,80,${axitar * .6})`; ctx.fillRect(0, 0, W, H); }
+  if (estado === "disparos") { debuxarMira(); debuxarControis(); }
+  debuxarHUDDisparos();
+}
+
+/* Chegada ao edificio ao final da estrada */
+let edificioY = -20, chegadaFase = 0, entradaP = 0;
+
+function iniciarChegada() {
+  estado = "chegada";
+  edificioY = -20; chegadaFase = 0; entradaP = 0;
+  turbo = 0; freo = 0; invencible = 0;
+  carril = 1;
+  obxectos = obxectos.filter(o => o.y > XOGADORA_Y - 60);
+  textos.push({ txt: "Xa chego á casa! 🏢", cor: "#7CFFB2", x: W / 2, y: XOGADORA_Y - 110, vida: 1.6 });
+}
+
+function actualizarChegada(dt) {
+  tempo += dt;
+  const destino = XOGADORA_Y - 70;
+  xActual += (carrilX(1) - xActual) * Math.min(1, dt * 8);
+  if (chegadaFase === 0) {
+    // A estrada sigue ata que o edificio queda diante dela
+    const falta = destino - edificioY;
+    const v = Math.max(60, Math.min(velocidade, falta * 2.2));
+    const avance = Math.min(falta, v * dt);
+    edificioY += avance;
+    desprazamento = (desprazamento + avance) % 40;
+    for (const o of obxectos) o.y += avance;
+    if (falta < 1) { edificioY = destino; chegadaFase = 1; }
+  } else {
+    entradaP = Math.min(1, entradaP + dt / 1.3);
+    if (entradaP >= 1 && chegadaFase === 1) { chegadaFase = 2; chegarACasa(); }
+  }
+  obxectos = obxectos.filter(o => o.y < H + 20);
+  for (const t of textos) { t.vida -= dt; t.y -= 40 * dt; }
+  textos = textos.filter(t => t.vida > 0);
+}
+
+function debuxarEdificio(base) {
+  const x = 32, w = 296, h = 330, y = base - h;
+  // Beirarrúa diante do portal
+  ctx.fillStyle = "#9aa1ad"; ctx.fillRect(ESTRADA_X - 18, base - 4, ESTRADA_W + 36, 26);
+  // Sombra e fachada
+  ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(x + 8, y + 10, w, h);
+  ctx.fillStyle = "#e9d6ad"; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = "#b5462f"; ctx.fillRect(x - 8, y - 14, w + 16, 18);
+  // Fiestras con balcóns
+  for (let fila = 0; fila < 3; fila++) {
+    for (let col = 0; col < 4; col++) {
+      const fx = x + 22 + col * 70, fy = y + 22 + fila * 70;
+      ctx.fillStyle = (fila + col) % 3 === 0 ? "#ffe39a" : "#6fb3e6";
+      ctx.fillRect(fx, fy, 36, 40);
+      ctx.fillStyle = "#fff"; ctx.fillRect(fx + 17, fy, 2, 40); ctx.fillRect(fx, fy + 18, 36, 2);
+      ctx.strokeStyle = "#6b4426"; ctx.lineWidth = 2;
+      ctx.strokeRect(fx - 4, fy + 40, 44, 10);
+      for (let b = 0; b < 5; b++) { ctx.beginPath(); ctx.moveTo(fx - 4 + b * 11, fy + 40); ctx.lineTo(fx - 4 + b * 11, fy + 50); ctx.stroke(); }
+      if ((fila * 4 + col) % 3 === 1) {
+        ctx.fillStyle = "#3f7a3a"; ctx.beginPath(); ctx.arc(fx + 30, fy + 37, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#d63a4a"; ctx.beginPath(); ctx.arc(fx + 30, fy + 34, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  // Cartel
+  ctx.fillStyle = "#1769aa"; rectRedondo(W / 2 - 82, base - 122, 164, 30, 6); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; rectRedondo(W / 2 - 79, base - 119, 158, 24, 4); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  let tam = 14; ctx.font = `bold ${tam}px Arial`;
+  while (ctx.measureText(CARTEL_PISO).width > 146 && tam > 8) { tam--; ctx.font = `bold ${tam}px Arial`; }
+  ctx.fillText(CARTEL_PISO, W / 2, base - 107);
+  // Portal
+  ctx.fillStyle = "#6b4426"; ctx.fillRect(W / 2 - 32, base - 84, 64, 84);
+  ctx.fillStyle = "#2a1a10"; ctx.fillRect(W / 2 - 26, base - 78, 52, 78);
+  ctx.fillStyle = "#e0b04a"; ctx.fillRect(W / 2 - 3, base - 46, 6, 3);
+  ctx.fillStyle = "#7d4a2a"; ctx.fillRect(W / 2 - 40, base - 4, 80, 6);
+}
+
 
 /* ---------- DEBUXO ---------- */
 
@@ -611,6 +1349,7 @@ function debuxarHUD() {
 }
 
 function debuxar() {
+  if (faseCasa && estado !== "chegada") { debuxarDisparos(); return; }
   ctx.save();
   if (axitar > 0) ctx.translate((Math.random() - .5) * 10, (Math.random() - .5) * 10);
   debuxarRua();
@@ -618,7 +1357,10 @@ function debuxar() {
   for (const o of obxectos) if (o.tipo === "cadaleito") debuxarCadaleito(o);
   for (const o of obxectos) if (o.tipo === "bingo") debuxarBingo(o);
   for (const o of obxectos) if (o.tipo === "cadeira") debuxarCadeira(o);
-  debuxarMaricarmen(xActual ?? carrilX(1), XOGADORA_Y);
+  if (estado === "chegada") debuxarEdificio(edificioY);
+  ctx.globalAlpha = estado === "chegada" ? 1 - Math.max(0, entradaP - .6) / .4 : 1;
+  debuxarMaricarmen(xActual ?? carrilX(1), XOGADORA_Y - (estado === "chegada" ? entradaP * 66 : 0));
+  ctx.globalAlpha = 1;
   for (const o of obxectos) if (o.tipo === "voitre") debuxarVoitre(o);
   ctx.restore();
   if (axitar > 0) { ctx.fillStyle = `rgba(255,60,80,${axitar * .6})`; ctx.fillRect(0, 0, W, H); }
@@ -629,6 +1371,9 @@ function bucle(t) {
   const dt = Math.min(.05, (t - ultimoT) / 1000 || 0);
   ultimoT = t;
   if (estado === "xogando") actualizar(dt);
+  else if (estado === "chegada") actualizarChegada(dt);
+  else if (estado === "disparos") actualizarDisparos(dt);
+  else if (estado === "escena") actualizarEscena(dt);
   else tempo += dt * .3;
   debuxar();
   requestAnimationFrame(bucle);
