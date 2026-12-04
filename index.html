@@ -92,6 +92,8 @@ button:active{transform:scale(.98)}
 .boton-compartir{background:#25a35a}
 .boton-bases.boton-maricarmen{background:#7b4fa0;border-color:#9b6fc0}
 .boton-bases.boton-maricarmen:hover{background:#68408a}
+.boton-bases.boton-maricarmen.bloqueado{background:#2a2f3d;border-color:#454c5c;color:#9aa3b5}
+.boton-bases.boton-maricarmen.bloqueado small{display:block;font-weight:normal;font-size:12px;margin-top:4px;color:#8a93a6}
 .boton-compartir:hover{background:#1c8148}
 .aviso-fondo{position:fixed;inset:0;z-index:20;background:rgba(5,8,20,.78);display:flex;align-items:center;justify-content:center;padding:16px}
 .aviso-caixa{max-width:440px;text-align:center}
@@ -248,8 +250,8 @@ label{display:block;color:var(--suave);margin-top:20px;font-size:14px}
       BASES DO XOGO
     </a>
 
-    <!-- MINIXOGO: só aparece despois de completar o reto -->
-    <a href="maricarmen.html" class="boton-bases boton-maricarmen" id="botonMaricarmenPortada" hidden>
+    <!-- MINIXOGO: cun candado ata completar o reto -->
+    <a href="maricarmen.html" class="boton-bases boton-maricarmen" id="botonMaricarmenPortada">
       👵 O RETO DE MARICARMEN
     </a>
   </div>
@@ -945,7 +947,13 @@ function minixogoDesbloqueado() {
 }
 
 function mostrarBotonMaricarmen() {
-  document.getElementById("botonMaricarmenPortada").hidden = !minixogoDesbloqueado();
+  const boton = document.getElementById("botonMaricarmenPortada");
+  const libre = minixogoDesbloqueado();
+  boton.classList.toggle("bloqueado", !libre);
+  boton.innerHTML = libre
+    ? "👵 O RETO DE MARICARMEN"
+    : "🔒 O RETO DE MARICARMEN<small>Completa o reto para desbloquealo</small>";
+  boton.setAttribute("aria-label", libre ? "O Reto de Maricarmen" : "O Reto de Maricarmen (bloqueado)");
 }
 
 function rematarConcurso() {
