@@ -91,6 +91,10 @@ button:active{transform:scale(.98)}
 .botao-principal:hover,.idioma-azul:hover{background:#104d80}
 .boton-compartir{background:#25a35a}
 .boton-compartir:hover{background:#1c8148}
+.aviso-fondo{position:fixed;inset:0;z-index:20;background:rgba(5,8,20,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+.aviso-caixa{max-width:440px;text-align:center}
+.aviso-icono{font-size:44px;line-height:1;margin-bottom:8px}
+.aviso-caixa .boton-bases{margin-top:18px}
 .botao-secundario{width:100%;background:white;color:var(--azul);margin-top:10px}
 
 .boton-bases{
@@ -210,6 +214,18 @@ label{display:block;color:var(--suave);margin-top:20px;font-size:14px}
 <audio id="musicaFondo" src="audio/pista.m4a" loop preload="none"></audio>
 <button type="button" class="boton-musica" id="botonMusica" onclick="alternarMusica()">🔊</button>
 
+<!-- AVISO: LER AS BASES ANTES DE XOGAR -->
+<div id="avisoBases" class="aviso-fondo" hidden onclick="if(event.target===this)pecharAviso()">
+  <div class="panel aviso-caixa" role="dialog" aria-modal="true" aria-labelledby="tituloAviso">
+    <div class="aviso-icono">📜</div>
+    <h2 id="tituloAviso">Antes de comezar…</h2>
+    <p>Lembra ler as <strong>bases do xogo</strong> antes de participar. Só podes xogar <strong>unha vez</strong>, así que asegúrate de coñecer ben as normas!</p>
+    <a href="bases.html" target="_blank" rel="noopener" class="boton-bases">LER AS BASES</a>
+    <button type="button" class="botao-principal" id="botonConfirmarAviso" onclick="confirmarAviso()">XA AS LIN, COMEZAR!</button>
+    <button type="button" class="botao-secundario" onclick="pecharAviso()">CANCELAR</button>
+  </div>
+</div>
+
 <div class="container">
 
 <header>
@@ -249,7 +265,7 @@ label{display:block;color:var(--suave);margin-top:20px;font-size:14px}
     <p id="textoBenvida"></p>
     <label id="etiquetaNome" for="nomeParticipante"></label>
     <input id="nomeParticipante" maxlength="30" autocomplete="name">
-    <button class="botao-principal" id="botonComezar" onclick="comezarConcurso()"></button>
+    <button class="botao-principal" id="botonComezar" onclick="pedirConfirmacion()"></button>
     <button class="botao-secundario" id="botonVolverIdioma" onclick="mostrarPantalla('pantallaIdioma')"></button>
   </div>
 </section>
@@ -741,6 +757,35 @@ async function comezarConcurso() {
     boton.textContent = textos[idioma].comezar;
   }
 }
+// AVISO DAS BASES ANTES DE COMEZAR
+function pedirConfirmacion() {
+  iniciarMusica();
+  if (comezando) return;
+
+  const nome = document.getElementById("nomeParticipante").value.trim();
+  if (!/\S\s+\S/.test(nome)) {
+    alert(textos[idioma].erroNome);
+    return;
+  }
+
+  document.getElementById("avisoBases").hidden = false;
+  document.getElementById("botonConfirmarAviso").focus();
+}
+
+function pecharAviso() {
+  document.getElementById("avisoBases").hidden = true;
+  document.getElementById("botonComezar").focus();
+}
+
+function confirmarAviso() {
+  document.getElementById("avisoBases").hidden = true;
+  comezarConcurso();
+}
+
+document.addEventListener("keydown", evento => {
+  if (evento.key === "Escape" && !document.getElementById("avisoBases").hidden) pecharAviso();
+});
+
 // CARGAR PREGUNTA Y MEZCLAR SUS RESPUESTAS
 function cargarPregunta() {
   respostaSeleccionada = false;
