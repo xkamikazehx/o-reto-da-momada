@@ -268,6 +268,9 @@ input:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(10,10,69,.25)}
 .separador{background:#d8ccb4}
 .aviso-fondo{background:rgba(10,10,69,.55)}
 button:focus-visible,a:focus-visible{outline-color:#1769aa}
+.boton-clasificacion{display:block;width:100%;margin-top:15px;background:#e8c55a;color:var(--azul);box-shadow:0 4px 0 #a8862a}
+.boton-clasificacion:hover{background:#f0d27a}
+.boton-clasificacion:active{transform:translateY(4px);box-shadow:0 1px 0 #a8862a}
 </style>
 </head>
 
@@ -314,22 +317,15 @@ button:focus-visible,a:focus-visible{outline-color:#1769aa}
       BASES DO XOGO
     </a>
 
+    <!-- CLASIFICACIÓN: pódese ver sempre, sen xogar -->
+    <button type="button" class="boton-clasificacion" onclick="verRanking()">🏆 VER CLASIFICACIÓN</button>
+
     <!-- MINIXOGO: cun candado ata completar o reto -->
     <a href="maricarmen.html?v=13" class="boton-bases boton-maricarmen" id="botonMaricarmenPortada">
       👵 O RETO DE MARICARMEN
     </a>
   </div>
 
-  <!-- PESTAÑA PEQUEÑA PARA ACCEDER DIRECTAMENTE AL RANKING -->
-  <div class="acceso-ranking-portada">
-    <button
-      type="button"
-      class="boton-ranking-portada"
-      onclick="verRanking()"
-      aria-label="Ver clasificación"
-      title="Ver clasificación"
-    >🏆</button>
-  </div>
 </section>
 
 <section id="pantallaBenvida" class="pantalla">
