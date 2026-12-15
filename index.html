@@ -249,7 +249,7 @@ p,label,.detalle-ranking,.mensaxe-vacia,.info-caixa small{color:var(--suave)}
 .boton-bases:hover{background:#9e2a23}
 .boton-bases.boton-maricarmen{background:#7b4fa0;box-shadow:0 4px 0 #4e2f6a}
 .boton-bases.boton-maricarmen.bloqueado{background:#e9dfcc;border:2px dashed #b9ad94;color:#6b6250;box-shadow:none}
-.boton-bases.boton-maricarmen.bloqueado small{color:#857b67}
+.boton-bases.boton-maricarmen.bloqueado small{color:#6b6250}
 .boton-ranking-portada,.boton-musica{background:var(--papel);border:2px solid var(--azul);color:var(--azul);box-shadow:0 4px 0 var(--azul)}
 .boton-ranking-portada:hover{background:#fff}
 .boton-musica{border-radius:50%}
@@ -276,7 +276,7 @@ button:focus-visible,a:focus-visible{outline-color:#1769aa}
 .panel{border:1px solid #e4d8c0;box-shadow:0 6px 24px rgba(10,10,69,.08);border-radius:18px}
 button,.boton-bases,.resposta{border-radius:12px}
 .idioma-branco,.botao-secundario{border:1.5px solid var(--azul)}
-.boton-bases.boton-maricarmen.bloqueado{background:#f3ece0;border:0;color:#8a8070}
+.boton-bases.boton-maricarmen.bloqueado{background:#f3ece0;border:0;color:#6b6250}
 .boton-musica{background:transparent;border:1.5px solid #cbbfa6}
 .resposta{border:1.5px solid #e4d8c0}
 .resposta.correcta{border-color:#1f8a5b}.resposta.incorrecta{border-color:var(--vermello)}
@@ -338,7 +338,7 @@ h1 .acento{color:#1769aa}
 .boton-bases{background:#1769aa;box-shadow:0 5px 0 #0d4677}
 .boton-bases:hover{background:#135a92}
 .boton-bases{--brillo:rgba(23,105,170,.8)}
-.pregunta-numero{color:#a8741a}
+.pregunta-numero{color:#8a5c0f}
 .barra{background:#1769aa}
 </style>
 </head>
@@ -369,8 +369,8 @@ h1 .acento{color:#1769aa}
 </header>
 
 <section id="pantallaIdioma" class="pantalla activa">
-  <div class="personaxes" aria-hidden="true">
-    <img src="img/personaxes/lanceiro.webp" alt=""><img src="img/personaxes/muradanas.webp" alt=""><img src="img/personaxes/madamitos.webp" alt="">
+  <div class="personaxes" role="group" aria-label="Personaxes do Entroido de Aguasantas">
+    <img src="img/personaxes/lanceiro.webp" alt="Lanceiro"><img src="img/personaxes/muradanas.webp" alt="Muradanas"><img src="img/personaxes/madamitos.webp" alt="Madamitos">
   </div>
   <div class="panel centrado">
     <h2>Escolle o teu idioma</h2>
@@ -401,8 +401,8 @@ h1 .acento{color:#1769aa}
       title="Ver clasificación"
     >🏆</button>
   </div>
-  <div class="personaxes personaxes-abaixo" aria-hidden="true">
-    <img src="img/personaxes/vella.webp" alt=""><img src="img/personaxes/vello-parches.webp" alt=""><img src="img/personaxes/vello.webp" alt="">
+  <div class="personaxes personaxes-abaixo" role="group" aria-label="Máis personaxes do Entroido">
+    <img src="img/personaxes/vella.webp" alt="Vella"><img src="img/personaxes/vello-parches.webp" alt="Vello"><img src="img/personaxes/vello.webp" alt="Vello das chocas">
   </div>
 </section>
 
@@ -1200,7 +1200,7 @@ async function xerarImaxeResultado() {
   ctx.lineWidth = 3; ctx.strokeStyle = "#e4d8c0";
   rectRedondo(ctx, 110, 590, 860, 740, 50); ctx.stroke();
 
-  ctx.fillStyle = "#a8741a"; ctx.font = "bold 40px " + FONTE;
+  ctx.fillStyle = "#8a5c0f"; ctx.font = "bold 40px " + FONTE;
   ctx.fillText(t.imaxeTitulo, 540, 675);
 
   ctx.fillStyle = "#0a0a45"; ctx.font = "bold 220px " + FONTE;
