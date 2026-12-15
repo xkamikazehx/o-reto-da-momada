@@ -340,6 +340,9 @@ h1 .acento{color:#1769aa}
 .boton-bases{--brillo:rgba(23,105,170,.8)}
 .pregunta-numero{color:#8a5c0f}
 .barra{background:#1769aa}
+
+/* Contador de xogadores */
+.contador-xogadores{text-align:center;margin:-6px 0 4px;color:#0a0a45;font-weight:bold;font-size:14px}
 </style>
 </head>
 
@@ -369,6 +372,7 @@ h1 .acento{color:#1769aa}
 </header>
 
 <section id="pantallaIdioma" class="pantalla activa">
+  <p id="contadorXogadores" class="contador-xogadores" hidden></p>
   <div class="personaxes" role="group" aria-label="Personaxes do Entroido de Aguasantas">
     <img src="img/personaxes/lanceiro.webp" alt="Lanceiro"><img src="img/personaxes/muradanas.webp" alt="Muradanas"><img src="img/personaxes/madamitos.webp" alt="Madamitos">
   </div>
@@ -548,6 +552,7 @@ function alternarMusica() {
   }
 
   actualizarBotonMusica();
+  cargarContador();
 }
 
 /* ACTIVAR LA MÚSICA */
@@ -600,6 +605,8 @@ const textos = {
     baleiro:"Aínda non hai participantes. Sé o primeiro!",
     puntos:"acertos",
     erroNome:"Escribe o teu nome e apelidos para comezar.",
+    erroNomeFeo:"Ese nome non está permitido. Escribe o teu nome e apelidos reais.",
+    xogaron:n => n === 1 ? "👥 Xa xogou 1 persoa" : "👥 Xa xogaron " + n + " persoas",
     reintentar:"REINTENTAR",
     silenciarMusica:"Silenciar a música",
     activarMusica:"Activar a música",
@@ -653,6 +660,8 @@ const textos = {
     baleiro:"Todavía no hay participantes. ¡Sé el primero!",
     puntos:"aciertos",
     erroNome:"Escribe tu nombre y apellidos para comenzar.",
+    erroNomeFeo:"Ese nombre no está permitido. Escribe tu nombre y apellidos reales.",
+    xogaron:n => n === 1 ? "👥 Ya ha jugado 1 persona" : "👥 Ya han jugado " + n + " personas",
     reintentar:"REINTENTAR",
     silenciarMusica:"Silenciar la música",
     activarMusica:"Activar la música",
@@ -943,6 +952,10 @@ function pedirConfirmacion() {
   const nome = document.getElementById("nomeParticipante").value.trim();
   if (!/\S\s+\S/.test(nome)) {
     alert(textos[idioma].erroNome);
+    return;
+  }
+  if (nomeOfensivo(nome)) {
+    alert(textos[idioma].erroNomeFeo);
     return;
   }
 
@@ -1351,7 +1364,7 @@ async function cargarRanking() {
       <div class="ranking-item ${clase}">
         <div class="medalla">${medalla}</div>
         <div>
-          <div class="nome-ranking">${escaparHTML(persoa.nombre)}</div>
+          <div class="nome-ranking">${nomeOfensivo(persoa.nombre) ? "***" : escaparHTML(persoa.nombre)}</div>
           <div class="detalle-ranking">
             ${persoa.aciertos} ${escaparHTML(t.puntos)}
           </div>
@@ -1362,7 +1375,39 @@ async function cargarRanking() {
   }).join("");
 }
 
+// NOMES OFENSIVOS: non se deixan usar e na clasificación sáense como ***
+const PALABRAS_FEAS = ["puta","puto","putas","putos","mierda","merda","cabron","cabrona","gilipollas","gilipolla","polla","pollas","coño","cono","joder","follar","maricon","marica","zorra","idiota","imbecil","subnormal","retrasado","retrasada","culo","pene","verga","caca","pedo","mojon","carallo","caralho","cona","conas","fillodaputa","hijodeputa","hdp","fdp","nazi","hitler","tonto","tonta","estupido","estupida","payaso","mamon","chupapollas","pinga","teta","tetas","sexo","porno","xxx"];
+const RAIZ_FEAS = ["puta","puto","mierd","merda","gilipoll","cabron","polla","follar","maricon","carall","hijoputa","hijodeputa","fillodaputa","chupapoll","subnormal"];
+
+function normalizarNome(texto) {
+  return String(texto).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e").replace(/4/g,"a").replace(/5/g,"s").replace(/7/g,"t").replace(/@/g,"a").replace(/\$/g,"s");
+}
+
+function nomeOfensivo(nome) {
+  const limpo = normalizarNome(nome);
+  const palabras = limpo.split(/[^a-zñ]+/).filter(Boolean);
+  if (palabras.some(p => PALABRAS_FEAS.includes(p))) return true;
+  const xunto = limpo.replace(/[^a-zñ]/g, "");
+  return RAIZ_FEAS.some(r => xunto.includes(r));
+}
+
+// CONTADOR: cantas persoas xogaron xa
+async function cargarContador() {
+  const caixa = document.getElementById("contadorXogadores");
+  try {
+    const cliente = await obterCliente();
+    const { count, error } = await cliente.from("participantes").select("nombre", { count: "exact", head: true });
+    if (error || !count) return;
+    caixa.textContent = textos[idioma].xogaron(count);
+    caixa.hidden = false;
+  } catch (erro) {
+    console.warn("Non se puido cargar o contador:", erro);
+  }
+}
+
 actualizarTextos();
+cargarContador();
 mostrarBotonMaricarmen();
 </script>
 
