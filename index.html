@@ -342,7 +342,7 @@ h1 .acento{color:#1769aa}
 .barra{background:#1769aa}
 
 /* Contador de xogadores */
-.contador-xogadores{text-align:center;margin:-6px 0 4px;color:#0a0a45;font-weight:bold;font-size:14px}
+.contador-xogadores{text-align:center;margin:14px 0 0;color:#5b5a6e;font-weight:normal;font-size:12px}
 </style>
 </head>
 
@@ -372,7 +372,6 @@ h1 .acento{color:#1769aa}
 </header>
 
 <section id="pantallaIdioma" class="pantalla activa">
-  <p id="contadorXogadores" class="contador-xogadores" hidden></p>
   <div class="personaxes" role="group" aria-label="Personaxes do Entroido de Aguasantas">
     <img src="img/personaxes/lanceiro.webp" alt="Lanceiro"><img src="img/personaxes/muradanas.webp" alt="Muradanas"><img src="img/personaxes/madamitos.webp" alt="Madamitos">
   </div>
@@ -393,6 +392,7 @@ h1 .acento{color:#1769aa}
     <a href="maricarmen.html?v=13" class="boton-bases boton-maricarmen" id="botonMaricarmenPortada">
       👵 O RETO DE MARICARMEN
     </a>
+    <p id="contadorXogadores" class="contador-xogadores" hidden></p>
   </div>
 
   <!-- BOTÓN PEQUENO PARA VER A CLASIFICACIÓN EN CALQUERA MOMENTO -->
@@ -606,7 +606,7 @@ const textos = {
     puntos:"acertos",
     erroNome:"Escribe o teu nome e apelidos para comezar.",
     erroNomeFeo:"Ese nome non está permitido. Escribe o teu nome e apelidos reais.",
-    xogaron:n => n === 1 ? "👥 Xa xogou 1 persoa" : "👥 Xa xogaron " + n + " persoas",
+    xogaron:n => n === 1 ? "Xa xogou 1 persoa" : "Xa xogaron " + n + " persoas",
     reintentar:"REINTENTAR",
     silenciarMusica:"Silenciar a música",
     activarMusica:"Activar a música",
@@ -661,7 +661,7 @@ const textos = {
     puntos:"aciertos",
     erroNome:"Escribe tu nombre y apellidos para comenzar.",
     erroNomeFeo:"Ese nombre no está permitido. Escribe tu nombre y apellidos reales.",
-    xogaron:n => n === 1 ? "👥 Ya ha jugado 1 persona" : "👥 Ya han jugado " + n + " personas",
+    xogaron:n => n === 1 ? "Ya ha jugado 1 persona" : "Ya han jugado " + n + " personas",
     reintentar:"REINTENTAR",
     silenciarMusica:"Silenciar la música",
     activarMusica:"Activar la música",
