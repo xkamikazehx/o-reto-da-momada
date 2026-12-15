@@ -283,6 +283,7 @@ button:active:not(:disabled),.boton-bases:active,.boton-clasificacion:active{tra
 .resposta.correcta{border-color:#1f8a5b}.resposta.incorrecta{border-color:var(--vermello)}
 .info-caixa,.ranking-item{border:1px solid #e4d8c0}
 input{border:1.5px solid #e4d8c0}
+.boton-ranking-portada{background:var(--papel);border:1.5px solid #cbbfa6}
 </style>
 </head>
 
@@ -328,15 +329,22 @@ input{border:1.5px solid #e4d8c0}
       BASES DO XOGO
     </a>
 
-    <!-- CLASIFICACIÓN: pódese ver sempre, sen xogar -->
-    <button type="button" class="boton-clasificacion" onclick="verRanking()">🏆 VER CLASIFICACIÓN</button>
-
     <!-- MINIXOGO: cun candado ata completar o reto -->
     <a href="maricarmen.html?v=13" class="boton-bases boton-maricarmen" id="botonMaricarmenPortada">
       👵 O RETO DE MARICARMEN
     </a>
   </div>
 
+  <!-- BOTÓN PEQUENO PARA VER A CLASIFICACIÓN EN CALQUERA MOMENTO -->
+  <div class="acceso-ranking-portada">
+    <button
+      type="button"
+      class="boton-ranking-portada"
+      onclick="verRanking()"
+      aria-label="Ver clasificación"
+      title="Ver clasificación"
+    >🏆</button>
+  </div>
 </section>
 
 <section id="pantallaBenvida" class="pantalla">
