@@ -759,6 +759,9 @@ function mostrarPantalla(id) {
 
   const pantalla = document.getElementById(id);
   pantalla.classList.add("activa");
+
+  // Durante as preguntas só se ve a pregunta (sen logo nin título)
+  document.querySelector("header").hidden = id === "pantallaConcurso";
   window.scrollTo(0, 0);
 
   // Os lectores de pantalla anuncian así a nova pantalla
