@@ -345,16 +345,16 @@ h1 .acento{color:#1769aa}
 .contador-xogadores{text-align:center;margin:14px 0 0;color:#5b5a6e;font-weight:normal;font-size:12px}
 
 /* Ao acertar, un personaxe asoma e dá un chimpo */
-.personaxe-salto{position:fixed;left:50%;bottom:0;height:min(34svh,260px);width:auto;z-index:15;pointer-events:none;transform:translate(-50%,105%)}
+.personaxe-salto{position:fixed;right:6px;bottom:0;height:min(28svh,220px);width:auto;z-index:15;pointer-events:none;transform:translate(0,105%)}
 .personaxe-salto.saltar{animation:chimpo 1.3s cubic-bezier(.3,.7,.4,1) forwards}
 @keyframes chimpo{
-  0%{transform:translate(-50%,105%)}
-  25%{transform:translate(-50%,8%)}
-  42%{transform:translate(-50%,-14%) rotate(-4deg)}
-  58%{transform:translate(-50%,8%) rotate(3deg)}
-  70%{transform:translate(-50%,-5%)}
-  80%{transform:translate(-50%,8%)}
-  100%{transform:translate(-50%,105%)}
+  0%{transform:translate(0,105%)}
+  25%{transform:translate(0,8%)}
+  42%{transform:translate(0,-14%) rotate(-4deg)}
+  58%{transform:translate(0,8%) rotate(3deg)}
+  70%{transform:translate(0,-5%)}
+  80%{transform:translate(0,8%)}
+  100%{transform:translate(0,105%)}
 }
 @media (prefers-reduced-motion: reduce){.personaxe-salto{display:none!important}}
 </style>
