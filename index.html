@@ -305,6 +305,12 @@ header{margin:4px 0 14px}
 .container{padding-bottom:20px}
 #mensaxeResposta:empty{min-height:0;margin:0}
 #pantallaConcurso .panel{padding-bottom:18px}
+
+/* ===== PORTADA: personaxes grandes enchendo a pantalla ===== */
+.personaxes{height:clamp(120px,21svh,210px);gap:10px;justify-content:space-evenly;margin:6px 0 -4px}
+.personaxes img{max-width:32%}
+.personaxes-abaixo{margin:-34px 0 0;justify-content:space-evenly;padding-right:56px}
+.acceso-ranking-portada{position:relative;z-index:1}
 </style>
 </head>
 
@@ -335,7 +341,7 @@ header{margin:4px 0 14px}
 
 <section id="pantallaIdioma" class="pantalla activa">
   <div class="personaxes" aria-hidden="true">
-    <img src="img/personaxes/lanceiro.webp" alt=""><img src="img/personaxes/muradanas.webp" alt=""><img src="img/personaxes/madamitos.webp" alt=""><img src="img/personaxes/vella.webp" alt=""><img src="img/personaxes/vello-parches.webp" alt=""><img src="img/personaxes/vello.webp" alt="">
+    <img src="img/personaxes/lanceiro.webp" alt=""><img src="img/personaxes/muradanas.webp" alt=""><img src="img/personaxes/madamitos.webp" alt="">
   </div>
   <div class="panel centrado">
     <h2>Escolle o teu idioma</h2>
@@ -365,6 +371,9 @@ header{margin:4px 0 14px}
       aria-label="Ver clasificación"
       title="Ver clasificación"
     >🏆</button>
+  </div>
+  <div class="personaxes personaxes-abaixo" aria-hidden="true">
+    <img src="img/personaxes/vella.webp" alt=""><img src="img/personaxes/vello-parches.webp" alt=""><img src="img/personaxes/vello.webp" alt="">
   </div>
 </section>
 
