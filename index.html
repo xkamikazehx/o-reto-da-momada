@@ -324,7 +324,13 @@ button,.boton-bases,.resposta{transition:transform .08s,box-shadow .08s,backgrou
 button:active:not(:disabled),.boton-bases:active{transform:translateY(4px)}
 .idioma-azul:active,.botao-principal:active,.idioma-branco:active,.botao-secundario:active,.boton-bases:active,
 .resposta:active:not(:disabled),.boton-ranking-portada:active,.boton-musica:active{
-  box-shadow:0 1px 0 rgba(0,0,0,.35),0 0 0 3px #65b5ff,0 0 22px 4px rgba(101,181,255,.85)}
+  box-shadow:0 1px 0 rgba(0,0,0,.35),0 0 0 3px var(--brillo),0 0 22px 4px var(--brillo)}
+/* O brillo usa a cor base de cada botón */
+button,.boton-bases,.resposta{--brillo:rgba(23,105,170,.75)}
+.boton-bases{--brillo:rgba(184,50,42,.75)}
+.boton-bases.boton-maricarmen{--brillo:rgba(123,79,160,.75)}
+.boton-bases.boton-maricarmen.bloqueado{--brillo:rgba(185,173,148,.8)}
+.boton-ranking-portada,.boton-musica{--brillo:rgba(203,191,166,.9)}
 </style>
 </head>
 
