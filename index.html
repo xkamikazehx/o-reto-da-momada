@@ -274,8 +274,7 @@ button:focus-visible,a:focus-visible{outline-color:#1769aa}
 
 /* ===== MÁIS LIMPO: sen sombras duras nin bordos grosos ===== */
 .panel{border:1px solid #e4d8c0;box-shadow:0 6px 24px rgba(10,10,69,.08);border-radius:18px}
-button,.boton-bases,.boton-clasificacion,.resposta{box-shadow:none!important;border-radius:12px}
-button:active:not(:disabled),.boton-bases:active,.boton-clasificacion:active{transform:scale(.98)}
+button,.boton-bases,.resposta{border-radius:12px}
 .idioma-branco,.botao-secundario{border:1.5px solid var(--azul)}
 .boton-bases.boton-maricarmen.bloqueado{background:#f3ece0;border:0;color:#8a8070}
 .boton-musica{background:transparent;border:1.5px solid #cbbfa6}
@@ -311,6 +310,21 @@ header{margin:4px 0 14px}
 .personaxes img{max-width:32%}
 .personaxes-abaixo{margin:-34px 0 0;justify-content:space-evenly;padding-right:56px}
 .acceso-ranking-portada{position:relative;z-index:1}
+
+/* ===== BOTÓNS CON RELEVO E BRILLO AZUL AO PULSAR ===== */
+button,.boton-bases,.resposta{transition:transform .08s,box-shadow .08s,background .15s}
+.idioma-azul,.botao-principal{box-shadow:0 5px 0 #000}
+.idioma-branco,.botao-secundario{box-shadow:0 5px 0 var(--azul)}
+.boton-bases{box-shadow:0 5px 0 #7a1f19}
+.boton-bases.boton-maricarmen{box-shadow:0 5px 0 #4e2f6a}
+.boton-bases.boton-maricarmen.bloqueado{box-shadow:0 5px 0 #d9ceb8}
+.resposta{box-shadow:0 5px 0 #d8ccb4}
+.resposta.correcta{box-shadow:0 5px 0 #1f8a5b}.resposta.incorrecta{box-shadow:0 5px 0 var(--vermello)}
+.boton-ranking-portada,.boton-musica{box-shadow:0 4px 0 #cbbfa6}
+button:active:not(:disabled),.boton-bases:active{transform:translateY(4px)}
+.idioma-azul:active,.botao-principal:active,.idioma-branco:active,.botao-secundario:active,.boton-bases:active,
+.resposta:active:not(:disabled),.boton-ranking-portada:active,.boton-musica:active{
+  box-shadow:0 1px 0 rgba(0,0,0,.35),0 0 0 3px #65b5ff,0 0 22px 4px rgba(101,181,255,.85)}
 </style>
 </head>
 
