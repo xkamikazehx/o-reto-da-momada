@@ -228,7 +228,7 @@ button:active:not(:disabled),.boton-bases:active{transform:translateY(4px)}
 .respostas{gap:14px}
 
 /* ===== DESEÑO TRADICIONAL (beige, azul escuro e vermello) ===== */
-:root{--azul:#0a0a45;--vermello:#b8322a;--beige:#f1e7d3;--papel:#fffaf0;--texto:#0a0a45;--suave:#5b5a6e;--borde:#0a0a45}
+:root{--azul:#0a0a45;--vermello:#b8322a;--beige:#e6d5b5;--papel:#fffaf0;--texto:#0a0a45;--suave:#5b5a6e;--borde:#0a0a45}
 html{background:var(--beige)}
 body{color:var(--texto)}
 body::before{background:var(--beige)}
@@ -1177,7 +1177,7 @@ async function xerarImaxeResultado() {
     ...NOMES.map(n => cargarImaxe("img/personaxes/" + n + ".webp").catch(() => null))
   ]);
 
-  ctx.fillStyle = "#f1e7d3"; ctx.fillRect(0, 0, 1080, 1920);
+  ctx.fillStyle = "#e6d5b5"; ctx.fillRect(0, 0, 1080, 1920);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
 
   // Logo
