@@ -449,8 +449,7 @@ function iniciarMusica() {
   }
 }
 
-/* ACTIVAR AL PRIMER TOQUE (así no se descarga la pista antes) */
-document.addEventListener("click", iniciarMusica, { once: true });
+/* A MÚSICA SÓ COMEZA AO EMPEZAR O RETO (en comezarConcurso) */
 
 const textos = {
   gl: {
@@ -646,7 +645,6 @@ function mezclarArray(array) {
 }
 
 function escollerIdioma(valor) {
-  iniciarMusica();
   idioma = valor;
   document.documentElement.lang = valor;
   actualizarTextos();
@@ -816,7 +814,6 @@ async function comezarConcurso() {
 }
 // AVISO DAS BASES ANTES DE COMEZAR
 function pedirConfirmacion() {
-  iniciarMusica();
   if (comezando) return;
 
   const nome = document.getElementById("nomeParticipante").value.trim();
