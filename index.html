@@ -343,6 +343,20 @@ h1 .acento{color:#1769aa}
 
 /* Contador de xogadores */
 .contador-xogadores{text-align:center;margin:14px 0 0;color:#5b5a6e;font-weight:normal;font-size:12px}
+
+/* Ao acertar, un personaxe asoma e dá un chimpo */
+.personaxe-salto{position:fixed;left:50%;bottom:0;height:min(34svh,260px);width:auto;z-index:15;pointer-events:none;transform:translate(-50%,105%)}
+.personaxe-salto.saltar{animation:chimpo 1.3s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes chimpo{
+  0%{transform:translate(-50%,105%)}
+  25%{transform:translate(-50%,8%)}
+  42%{transform:translate(-50%,-14%) rotate(-4deg)}
+  58%{transform:translate(-50%,8%) rotate(3deg)}
+  70%{transform:translate(-50%,-5%)}
+  80%{transform:translate(-50%,8%)}
+  100%{transform:translate(-50%,105%)}
+}
+@media (prefers-reduced-motion: reduce){.personaxe-salto{display:none!important}}
 </style>
 </head>
 
@@ -432,6 +446,7 @@ h1 .acento{color:#1769aa}
     <div class="pregunta-numero" id="numeroPregunta"></div>
     <h2 id="textoPregunta"></h2>
     <div class="respostas" id="listaRespostas"></div>
+    <img id="personaxeSalto" class="personaxe-salto" alt="" aria-hidden="true" hidden>
     <div id="mensaxeResposta" role="status" aria-live="polite"></div>
     <button class="botao-principal" id="botonReintentar" onclick="enviarResposta()" hidden></button>
   </div>
@@ -1081,6 +1096,7 @@ async function enviarResposta() {
   });
 
   mensaxe.textContent = estado.acertada ? "✓ " + t.correcta : "✕ " + t.incorrecta;
+  if (estado.acertada) chimpoPersonaxe();
   mensaxe.style.color = estado.acertada ? "#55d6a5" : "#ff8b9b";
 
   document.getElementById("barraProgreso").style.width =
@@ -1097,6 +1113,17 @@ async function enviarResposta() {
     else seguintePregunta();
   },900);
 }
+// Personaxe que salta ao acertar (as ilustracións non se modifican, só se moven)
+const PERSONAXES_SALTO = ["lanceiro","muradanas","madamitos","vella","vello-parches","vello"];
+function chimpoPersonaxe() {
+  const img = document.getElementById("personaxeSalto");
+  img.src = "img/personaxes/" + PERSONAXES_SALTO[Math.floor(Math.random() * PERSONAXES_SALTO.length)] + ".webp";
+  img.hidden = false;
+  img.classList.remove("saltar");
+  void img.offsetWidth;
+  img.classList.add("saltar");
+}
+
 function seguintePregunta() {
   preguntaActual++;
   cargarPregunta();
