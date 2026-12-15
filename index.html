@@ -226,6 +226,48 @@ button:active:not(:disabled),.boton-bases:active{transform:translateY(4px)}
 .boton-compartir:active{box-shadow:0 1px 0 #8a1a5c}
 .botao-secundario{margin-top:14px}
 .respostas{gap:14px}
+
+/* ===== DESEÑO TRADICIONAL (beige, azul escuro e vermello) ===== */
+:root{--azul:#0a0a45;--vermello:#b8322a;--beige:#f1e7d3;--papel:#fffaf0;--texto:#0a0a45;--suave:#5b5a6e;--borde:#0a0a45}
+html{background:var(--beige)}
+body{color:var(--texto)}
+body::before{background:var(--beige)}
+h1,h2,#textoPregunta{font-family:Georgia,"Times New Roman",serif}
+.logo-asociacion{display:block;width:84px;margin:0 auto 6px}
+h1{letter-spacing:1px}
+.acento{color:var(--vermello);display:block}
+.subtitulo-cabeceira{color:#1769aa;font-weight:bold;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-top:8px}
+.nota{color:var(--vermello)}
+.personaxes{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:120px;margin:0 0 -6px}
+.personaxes img{height:100%;width:auto;max-width:16%;object-fit:contain;object-position:bottom}
+.panel{background:var(--papel);border:2px solid var(--azul);border-radius:14px;box-shadow:5px 5px 0 var(--azul)}
+p,label,.detalle-ranking,.mensaxe-vacia,.info-caixa small{color:var(--suave)}
+.idioma-azul,.botao-principal{background:var(--azul);color:#fff;box-shadow:0 4px 0 #000}
+.botao-principal:hover,.idioma-azul:hover{background:#1c1c6b}
+.idioma-branco,.botao-secundario{background:#fff;color:var(--azul);border:2px solid var(--azul);box-shadow:0 4px 0 var(--azul)}
+.boton-bases{background:var(--vermello);border:0;color:#fff;box-shadow:0 4px 0 #7a1f19}
+.boton-bases:hover{background:#9e2a23}
+.boton-bases.boton-maricarmen{background:#7b4fa0;box-shadow:0 4px 0 #4e2f6a}
+.boton-bases.boton-maricarmen.bloqueado{background:#e9dfcc;border:2px dashed #b9ad94;color:#6b6250;box-shadow:none}
+.boton-bases.boton-maricarmen.bloqueado small{color:#857b67}
+.boton-ranking-portada,.boton-musica{background:var(--papel);border:2px solid var(--azul);color:var(--azul);box-shadow:0 4px 0 var(--azul)}
+.boton-ranking-portada:hover{background:#fff}
+.boton-musica{border-radius:50%}
+input{background:#fff;color:var(--azul);border:2px solid #b9ad94}
+input:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(10,10,69,.25)}
+.info-caixa,.ranking-item{background:#fff;border:1.5px solid #d8ccb4}
+.barra-fondo{background:#e2d6bf}.barra{background:var(--vermello)}
+.pregunta-numero{color:var(--vermello)}
+.resposta{background:#fff;color:var(--azul);border:2px solid #d8ccb4;box-shadow:0 4px 0 #d8ccb4}
+.resposta:hover:not(:disabled){background:#fff;border-color:var(--azul)}
+.resposta.correcta{background:#d9f2e5;border-color:#1f8a5b;color:#0b3d2b;box-shadow:0 4px 0 #1f8a5b}
+.resposta.incorrecta{background:#f8dcdc;border-color:var(--vermello);color:#5c1712;box-shadow:0 4px 0 var(--vermello)}
+.ranking-item.top1{background:#fbf0cf;border-color:#c9a227}
+.ranking-item.top2{background:#eef0f4;border-color:#9aa3b5}
+.ranking-item.top3{background:#f6e4d6;border-color:#bd8055}
+.separador{background:#d8ccb4}
+.aviso-fondo{background:rgba(10,10,69,.55)}
+button:focus-visible,a:focus-visible{outline-color:#1769aa}
 </style>
 </head>
 
@@ -253,10 +295,15 @@ button:active:not(:disabled),.boton-bases:active{transform:translateY(4px)}
 <div class="container">
 
 <header>
+  <img class="logo-asociacion" src="img/logo-azul.webp" alt="Asociación Cultural Entroido de Aguasantas">
   <h1>O RETO <span class="acento">DA MOMADA</span></h1>
+  <div class="subtitulo-cabeceira">Entroido de Aguasantas</div>
 </header>
 
 <section id="pantallaIdioma" class="pantalla activa">
+  <div class="personaxes" aria-hidden="true">
+    <img src="img/personaxes/lanceiro.webp" alt=""><img src="img/personaxes/muradanas.webp" alt=""><img src="img/personaxes/madamitos.webp" alt=""><img src="img/personaxes/vella.webp" alt=""><img src="img/personaxes/vello-parches.webp" alt=""><img src="img/personaxes/vello.webp" alt="">
+  </div>
   <div class="panel centrado">
     <h2>Escolle o teu idioma</h2>
 
