@@ -372,13 +372,8 @@ h1 .acento{color:#1769aa}
 @keyframes punto{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){.carga-personaxe,.carga-puntos i{animation:none}}
 
-/* Botóns para compartir: WhatsApp e Instagram */
-.compartir-botons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.compartir-botons .botao-principal{margin-top:15px}
-.boton-whatsapp{background:#25d366;color:#0a3d1f;box-shadow:0 5px 0 #128c4a;--brillo:rgba(37,211,102,.75)}
-.boton-whatsapp:hover{background:#2ee06f}
-.compartir-botons .boton-compartir{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;box-shadow:0 5px 0 #8a1a5c;--brillo:rgba(220,39,67,.6)}
-.compartir-botons .botao-principal{white-space:nowrap;padding-left:8px;padding-right:8px}
+/* Botón de Instagram coas súas cores */
+.botao-principal.boton-compartir{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;box-shadow:0 5px 0 #8a1a5c;--brillo:rgba(220,39,67,.6)}
 
 /* Transición: a pregunta nova entra deslizando */
 #pantallaConcurso .panel.entrar{animation:deslizar .35s ease-out}
@@ -496,10 +491,7 @@ h1 .acento{color:#1769aa}
       <div class="info-caixa"><small id="etiquetaResultadoTempo"></small><strong id="resultadoTempo">00:00</strong></div>
     </div>
     <p id="estadoGardado" role="status" aria-live="polite"></p>
-    <div class="compartir-botons">
-      <button class="botao-principal boton-whatsapp" id="botonWhatsapp" onclick="compartirWhatsapp()"></button>
-      <button class="botao-principal boton-compartir" id="botonCompartir" onclick="compartirResultado()"></button>
-    </div>
+    <button class="botao-principal boton-compartir" id="botonCompartir" onclick="compartirResultado()"></button>
     <p id="estadoCompartir" role="status" aria-live="polite"></p>
     <a href="maricarmen.html?v=13" class="boton-bases boton-maricarmen" id="botonMaricarmen"></a>
     <button class="botao-principal" id="botonVerRanking" onclick="verRanking()"></button>
@@ -670,9 +662,7 @@ const textos = {
     avisoComezar:"XA AS LIN, COMEZAR!",
     avisoCancelar:"CANCELAR",
     maricarmen:"👵 XOGAR AO RETO DE MARICARMEN",
-    compartir:"📸 INSTAGRAM",
-    whatsapp:"💬 WHATSAPP",
-    textoWhatsapp:(a,t) => "Fixen " + a + "/10 en " + t + " no Reto da Momada! 🏆 Atréveste? ",
+    compartir:"📸 COMPARTIR EN INSTAGRAM",
     compartirPreparando:"Preparando a túa imaxe…",
     compartirDescargado:"Gardamos a imaxe no teu móbil. Ábrea en Instagram para publicala!",
     imaxeTitulo:"O MEU RESULTADO",
@@ -727,9 +717,7 @@ const textos = {
     avisoComezar:"¡YA LAS HE LEÍDO, EMPEZAR!",
     avisoCancelar:"CANCELAR",
     maricarmen:"👵 JUGAR AL RETO DE MARICARMEN",
-    compartir:"📸 INSTAGRAM",
-    whatsapp:"💬 WHATSAPP",
-    textoWhatsapp:(a,t) => "¡He hecho " + a + "/10 en " + t + " en el Reto da Momada! 🏆 ¿Te atreves? ",
+    compartir:"📸 COMPARTIR EN INSTAGRAM",
     compartirPreparando:"Preparando tu imagen…",
     compartirDescargado:"Hemos guardado la imagen en tu móvil. ¡Ábrela en Instagram para publicarla!",
     imaxeTitulo:"MI RESULTADO",
@@ -861,7 +849,6 @@ function actualizarTextos() {
   document.getElementById("botonVolver").textContent = t.volver;
   document.getElementById("botonReintentar").textContent = t.reintentar;
   document.getElementById("botonCompartir").textContent = t.compartir;
-  document.getElementById("botonWhatsapp").textContent = t.whatsapp;
   document.getElementById("botonMaricarmen").textContent = t.maricarmen;
   document.getElementById("tituloAviso").textContent = t.avisoTitulo;
   document.getElementById("textoAviso").innerHTML = t.avisoTexto;
@@ -1035,13 +1022,6 @@ document.addEventListener("keydown", evento => {
 });
 
 // CARGAR PREGUNTA Y MEZCLAR SUS RESPUESTAS
-// COMPARTIR EN WHATSAPP: abre WhatsApp co resultado e a ligazón
-function compartirWhatsapp() {
-  const t = textos[idioma];
-  const texto = t.textoWhatsapp(aciertos, formatarTempo(segundos)) + "https://xkamikazehx.github.io/o-reto-da-momada/";
-  window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
-}
-
 // Transición suave ao cambiar de pregunta
 function animarPregunta() {
   const panel = document.querySelector("#pantallaConcurso .panel");
