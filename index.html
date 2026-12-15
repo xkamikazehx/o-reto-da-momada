@@ -357,10 +357,31 @@ h1 .acento{color:#1769aa}
   100%{transform:translate(0,105%)}
 }
 @media (prefers-reduced-motion: reduce){.personaxe-salto{display:none!important}}
+
+/* Pantalla de carga */
+.pantalla-carga{position:fixed;inset:0;z-index:50;background:#e6d5b5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s,visibility .5s}
+.pantalla-carga.oculta{opacity:0;visibility:hidden}
+.carga-logo{width:80px}
+.carga-personaxe{height:min(32svh,240px);width:auto;animation:trote .6s ease-in-out infinite alternate;transform-origin:bottom center}
+@keyframes trote{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-14px) rotate(2deg)}}
+.carga-texto{font-weight:bold;font-size:24px;color:#0a0a45;text-align:center}
+.carga-texto span{color:#1769aa}
+.carga-puntos{display:flex;gap:8px}
+.carga-puntos i{width:10px;height:10px;border-radius:50%;background:#1769aa;animation:punto 1s infinite ease-in-out}
+.carga-puntos i:nth-child(2){animation-delay:.15s}.carga-puntos i:nth-child(3){animation-delay:.3s}
+@keyframes punto{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.carga-personaxe,.carga-puntos i{animation:none}}
 </style>
 </head>
 
 <body>
+<!-- PANTALLA DE CARGA -->
+<div id="pantallaCarga" class="pantalla-carga" role="status" aria-label="Cargando">
+  <img class="carga-logo" src="img/logo-azul.webp" alt="">
+  <img class="carga-personaxe" src="img/personaxes/lanceiro.webp" alt="">
+  <div class="carga-texto">O RETO <span>DA MOMADA</span></div>
+  <div class="carga-puntos"><i></i><i></i><i></i></div>
+</div>
 
 <!-- MÚSICA DE FONDO -->
 <audio id="musicaFondo" src="audio/pista.m4a" loop preload="none"></audio>
@@ -1432,6 +1453,23 @@ async function cargarContador() {
     console.warn("Non se puido cargar o contador:", erro);
   }
 }
+
+// Quitar a pantalla de carga cando estea todo listo (mínimo 1 segundo para que se vexa)
+(function () {
+  const inicioCarga = Date.now();
+  const quitar = () => {
+    const espera = Math.max(0, 1000 - (Date.now() - inicioCarga));
+    setTimeout(() => {
+      const carga = document.getElementById("pantallaCarga");
+      if (!carga) return;
+      carga.classList.add("oculta");
+      setTimeout(() => carga.remove(), 600);
+    }, espera);
+  };
+  if (document.readyState === "complete") quitar();
+  else window.addEventListener("load", quitar, { once: true });
+  setTimeout(quitar, 6000); // por se algo tarda demasiado
+})();
 
 actualizarTextos();
 cargarContador();
