@@ -1,0 +1,26 @@
+# Visita Supabase cada 3 días para que o proxecto gratuíto non se poña en pausa por inactividade.
+# Fai só unha lectura pequena coa mesma clave pública que xa usa a web.
+name: Manter Supabase activo
+
+on:
+  schedule:
+    - cron: "17 8 */3 * *"   # ás 08:17 UTC cada 3 días
+  workflow_dispatch:          # tamén se pode lanzar a man desde a pestana Actions
+
+jobs:
+  visita:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ler a clasificación
+        env:
+          SUPABASE_URL: https://aiqrnpceuwumzqlyofud.supabase.co
+          SUPABASE_KEY: sb_publishable_QOWjpRXzHRcYV3K6t8QEBA_B8TPgXGV
+        run: |
+          codigo=$(curl -s -o resposta.json -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/participantes?select=nombre&limit=1" \
+            -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")
+          echo "Supabase respondeu: $codigo"
+          if [ "$codigo" != "200" ]; then
+            echo "::error::Supabase non responde ($codigo). Revisa se o proxecto está en pausa."
+            exit 1
+          fi
