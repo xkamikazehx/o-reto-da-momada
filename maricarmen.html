@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="gl">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>O Reto de Maricarmen</title>
+<title>El Reto de Maricarmen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +37,7 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #0d4677,0 0 10px rgba
 </head>
 <body>
 
-<h1>O RETO <span class="acento">DE MARICARMEN</span></h1>
+<h1>EL RETO <span class="acento">DE MARICARMEN</span></h1>
 
 <div class="xogo">
   <canvas id="lenzo" width="360" height="600"></canvas>
@@ -45,46 +45,46 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #0d4677,0 0 10px rgba
   <div class="capa" id="capaBloqueo" hidden>
     <div class="panel">
       <div class="icono">🔒</div>
-      <h2>Aínda non podes xogar!</h2>
-      <p>Para desbloquear <strong>O Reto de Maricarmen</strong> primeiro tes que completar as 10 preguntas do <strong>Reto da Momada</strong>.</p>
-      <button onclick="location.href='index.html'">IR AO RETO DA MOMADA</button>
+      <h2>¡Todavía no puedes jugar!</h2>
+      <p>Para desbloquear <strong>El Reto de Maricarmen</strong> primero tienes que completar las 10 preguntas del <strong>Reto da Momada</strong>.</p>
+      <button onclick="location.href='index.html'">IR AL RETO DA MOMADA</button>
     </div>
   </div>
 
   <div class="capa" id="capaInicio">
     <div class="panel">
       <div class="icono">👵🎱</div>
-      <h2>Maricarmen vai ao bingo!</h2>
-      <p>Axúdaa a chegar sen tropezar coas casas da aldea.</p>
+      <h2>¡Maricarmen va al bingo!</h2>
+      <p>Ayúdala a llegar sin tropezar con las casas de la aldea.</p>
       <div class="regras">
-        <div>❤️ Maricarmen ten un corazón. Se choca cunha casa, <strong>o corazón queda baleiro</strong>; se xa estaba baleiro, <strong>queda eliminada</strong>.</div>
-        <div>🦅 Coidado co voitre: voa amodiño, cambia de carril e <strong>fai o mesmo dano ca unha casa</strong>.</div>
-        <div>⚰️ Se toca un cadaleito… <strong>adeus, Maricarmen!</strong></div>
-        <div>🦽 Coa cadeira de rodas vai <strong>a toda velocidade</strong>… pero despois frea!</div>
-        <div>🎟️ Se colle un cartón de bingo, <strong>volve encher o corazón</strong>.</div>
-        <div>🏢 Aos 150 m chega ao seu piso… e <strong>terá que defendelo</strong>!</div>
-        <div>🕹️ Na casa: co <strong>dedo dereito</strong> apunta e co <strong>esquerdo</strong> dispara (no ordenador, rato e clic).</div>
-        <div>👉 Toca á esquerda ou á dereita (ou usa as frechas) para movela.</div>
+        <div>❤️ Maricarmen tiene un corazón. Si choca con una casa, <strong>el corazón se queda vacío</strong>; si ya estaba vacío, <strong>queda eliminada</strong>.</div>
+        <div>🦅 Cuidado con el buitre: vuela despacito, cambia de carril y <strong>hace el mismo daño que una casa</strong>.</div>
+        <div>⚰️ Si toca un ataúd… <strong>¡adiós, Maricarmen!</strong></div>
+        <div>🦽 Con la silla de ruedas va <strong>a toda velocidad</strong>… ¡pero después frena!</div>
+        <div>🎟️ Si coge un cartón de bingo, <strong>vuelve a llenar el corazón</strong>.</div>
+        <div>🏢 A los 150 m llega a su piso… ¡y <strong>tendrá que defenderlo</strong>!</div>
+        <div>🕹️ En casa: con el <strong>dedo derecho</strong> apunta y con el <strong>izquierdo</strong> dispara (en el ordenador, ratón y clic).</div>
+        <div>👉 Toca a la izquierda o a la derecha (o usa las flechas) para moverla.</div>
       </div>
-      <button onclick="comezar()">XOGAR!</button>
+      <button onclick="comezar()">¡JUGAR!</button>
     </div>
   </div>
 
   <div class="capa" id="capaFin" hidden>
     <div class="panel">
       <div class="icono" id="iconoFin">🧓💫</div>
-      <h2 id="tituloFin">Maricarmen non pode máis!</h2>
-      <p id="chegouA">Chegou a</p>
+      <h2 id="tituloFin">¡Maricarmen no puede más!</h2>
+      <p id="chegouA">Llegó a</p>
       <div class="grande" id="metrosFinais">0 m</div>
       <p id="extraFin"></p>
       <p id="fraseFinal"></p>
-      <button onclick="comezar()">VOLVER A XOGAR</button>
-      <button class="secundario" onclick="location.href='index.html'">VOLVER AO INICIO</button>
+      <button onclick="comezar()">VOLVER A JUGAR</button>
+      <button class="secundario" onclick="location.href='index.html'">VOLVER AL INICIO</button>
     </div>
   </div>
 </div>
 
-<div class="axuda">Toca os lados da pantalla ou usa ← →</div>
+<div class="axuda">Toca los lados de la pantalla o usa ← →</div>
 
 <script>
 const lenzo = document.getElementById("lenzo");
@@ -103,9 +103,9 @@ const XOGADORA_Y = H - 70;
 // 2 = corazón cheo, 1 = corazón baleiro, 0 = eliminada
 const VIDAS_INICIO = 2, VIDAS_MAX = 2;
 
-const FRASES_GOLPE = ["Ai, os meus xeonllos!", "Quen puxo aquí esta casa?!", "Ai, Virxe Santa!", "Que me esnafro!", "Mira que hai sitio!"];
-const FRASES_VOITRE = ["O voitre quería o bolso!", "Fóra, paxarraco!", "Aínda non estou morta!"];
-const FRASES_BINGO = ["BINGO! ❤️", "LIÑA! ❤️", "Cantou bingo! ❤️"];
+const FRASES_GOLPE = ["¡Ay, mis rodillas!", "¿¡Quién puso aquí esta casa!?", "¡Ay, Virgen Santa!", "¡Que me esnafro!", "¡Mira que hay sitio!"];
+const FRASES_VOITRE = ["¡El buitre quería el bolso!", "¡Fuera, pajarraco!", "¡Todavía no estoy muerta!"];
+const FRASES_BINGO = ["¡BINGO! ❤️", "¡LÍNEA! ❤️", "¡Cantó bingo! ❤️"];
 
 let estado = "inicio";
 let carril, xActual, vidas, metros, velocidade, tempo, invencible, axitar, tempoAparicion;
@@ -214,7 +214,7 @@ function actualizar(dt) {
   if (turbo > 0) {
     turbo = Math.max(0, turbo - dt);
     factor = 1.9;
-    if (turbo === 0) { freo = FREO_T; engadirTexto("Ai, que freo! 🛑", "#ff9f43"); axitar = .2; }
+    if (turbo === 0) { freo = FREO_T; engadirTexto("¡Ay, que freno! 🛑", "#ff9f43"); axitar = .2; }
   } else if (freo > 0) {
     freo = Math.max(0, freo - dt);
     factor = .4 + .6 * (1 - freo / FREO_T);
@@ -252,18 +252,18 @@ function actualizar(dt) {
     if (o.tipo === "cadeira") {
       o.colleito = true;
       turbo = TURBO_T; freo = 0;
-      engadirTexto("BRRRUM! 🦽 Turbo!", "#7CFFB2");
+      engadirTexto("¡BRRRUM! 🦽 ¡Turbo!", "#7CFFB2");
       continue;
     }
 
     if (o.tipo === "bingo") {
       o.colleito = true;
       if (vidas < VIDAS_MAX) { vidas++; engadirTexto(FRASES_BINGO[Math.floor(Math.random()*FRASES_BINGO.length)], "#ffd166"); }
-      else { metros += 25; engadirTexto("BINGO! +25 m", "#ffd166"); }
+      else { metros += 25; engadirTexto("¡BINGO! +25 m", "#ffd166"); }
     } else if (o.tipo === "cadaleito") {
       o.colleito = true;
       vidas = 0; axitar = .5;
-      engadirTexto("Ai, Maricarmen! ⚰️", "#ff8b9b");
+      engadirTexto("¡Ay, Maricarmen! ⚰️", "#ff8b9b");
       rematar("cadaleito");
       return;
     } else if (invencible === 0) {
@@ -286,17 +286,17 @@ function rematar(motivo) {
   let frase;
   document.getElementById("iconoFin").textContent = motivo === "cadaleito" ? "⚰️👻" : motivo === "desaloxo" ? "🏢🚨" : "🧓💫";
   document.getElementById("tituloFin").textContent = motivo === "cadaleito"
-    ? "Maricarmen tocou o cadaleito!" : motivo === "desaloxo" ? "Non conseguiches parar o desafiuzamento" : "Maricarmen non pode máis!";
-  document.getElementById("extraFin").textContent = faseCasa ? "Botaches fóra a " + derrotados + (derrotados === 1 ? " axente" : " axentes") + " antes de que a sacasen do piso." : "";
+    ? "¡Maricarmen tocó el ataúd!" : motivo === "desaloxo" ? "No conseguiste parar el desahucio" : "¡Maricarmen no puede más!";
+  document.getElementById("extraFin").textContent = faseCasa ? "Echaste a " + derrotados + (derrotados === 1 ? " agente" : " agentes") + " antes de que la sacaran del piso." : "";
   if (motivo === "desaloxo") frase = "";
-  else if (motivo === "cadaleito") frase = "Ía tan feliz ao bingo… e mira. Agora canta os números dende o ceo 😇";
-  else if (m < 150) frase = "Nin chegou á fonte. Hoxe non hai bingo para ela 😅";
-  else if (m < 400) frase = "Chegou á praza, pero o bingo pechou xa 🙃";
-  else if (m < 800) frase = "Case! Xa se oían os números dende a porta 🎱";
-  else frase = "Maricarmen é unha lenda da aldea! 👑";
+  else if (motivo === "cadaleito") frase = "Iba tan feliz al bingo… y mira. Ahora canta los números desde el cielo 😇";
+  else if (m < 150) frase = "Ni llegó a la fuente. Hoy no hay bingo para ella 😅";
+  else if (m < 400) frase = "Llegó a la plaza, pero el bingo ya cerró 🙃";
+  else if (m < 800) frase = "¡Casi! Ya se oían los números desde la puerta 🎱";
+  else frase = "¡Maricarmen es una leyenda de la aldea! 👑";
   const perdeu = motivo === "desaloxo";
   document.getElementById("chegouA").hidden = perdeu;
-  document.getElementById("metrosFinais").textContent = perdeu ? "PERDICHES!" : m + " m";
+  document.getElementById("metrosFinais").textContent = perdeu ? "¡PERDISTE!" : m + " m";
   document.getElementById("fraseFinal").textContent = frase;
   setTimeout(() => { document.getElementById("capaFin").hidden = false; }, 500);
 }
@@ -313,9 +313,9 @@ const ENTRADAS = [
   { x: 40,  y: 352, s: .48 },   // balcón esquerdo
   { x: 320, y: 352, s: .48 }    // balcón dereito
 ];
-const FRASES_DISPARO = ["Desta casa non me move ninguén!", "Aquí mando eu!", "Fóra do meu piso!", "Levo 50 anos aquí!"];
-const FRASES_AXENTE = ["Ai!", "Retirada!", "Mamá!", "Isto non o pagan!"];
-const FRASES_DESALOXO = ["Que me botan!", "Ai, que entran!", "Isto é un atropelo!"];
+const FRASES_DISPARO = ["¡De esta casa no me mueve nadie!", "¡Aquí mando yo!", "¡Fuera de mi piso!", "¡Llevo 50 años aquí!"];
+const FRASES_AXENTE = ["¡Ay!", "¡Retirada!", "¡Mamá!", "¡Esto no lo pagan!"];
+const FRASES_DESALOXO = ["¡Que me echan!", "¡Ay, que entran!", "¡Esto es un atropello!"];
 
 let faseCasa = false, axentes = [], derrotados = 0, balas = BALAS_MAX, recargando = 0, tempoFase = 0, cargaFinal = false;
 let miraX = W / 2, miraY = 300, retroceso = 0, fogonazo = 0, impactos = [], aparicionAxente = 0;
@@ -594,14 +594,14 @@ function disparar() {
     const ancho = 30 * s, alto = 128 * s;
     if (x > ax - ancho && x < ax + ancho && y > ay - alto && y < ay) {
       a.vida--; a.golpe = .15;
-      impactos.push({ x, y, t: .35, txt: "POW!" });
+      impactos.push({ x, y, t: .35, txt: "¡POW!" });
       if (a.vida <= 0) {
         a.caendo = .7; derrotados++;
         textos.push({ txt: FRASES_AXENTE[Math.floor(Math.random() * FRASES_AXENTE.length)], cor: "#ffd166", x: ax, y: ay - alto - 10, vida: .9 });
         if (derrotados % 5 === 0) textos.push({ txt: FRASES_DISPARO[Math.floor(Math.random() * FRASES_DISPARO.length)], cor: "#7CFFB2", x: W / 2, y: 150, vida: 1.4 });
       } else {
         a.escudoRoto = true;
-        textos.push({ txt: "Escudo roto!", cor: "#9dbce0", x: ax, y: ay - alto - 10, vida: .8 });
+        textos.push({ txt: "¡Escudo roto!", cor: "#9dbce0", x: ax, y: ay - alto - 10, vida: .8 });
       }
       return;
     }
@@ -657,7 +657,7 @@ function actualizarDisparos(dt) {
   tempoFase += dt;
   if (!cargaFinal && tempoFase > 25) {
     cargaFinal = true;
-    textos.push({ txt: "Chegan os reforzos!", cor: "#ff8b9b", x: W / 2, y: 200, vida: 1.6 });
+    textos.push({ txt: "¡Llegan los refuerzos!", cor: "#ff8b9b", x: W / 2, y: 200, vida: 1.6 });
     for (let i = 0; i < 6; i++) {
       novoAxente();
       const a = axentes[axentes.length - 1];
@@ -956,7 +956,7 @@ function debuxarHUDDisparos() {
   rectRedondo(W - 132, 10, 122, 30, 10); ctx.fill();
   debuxarCorazon(30, 17, vidas >= VIDAS_MAX);
   ctx.fillStyle = "#fff"; ctx.font = "bold 15px Arial"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-  ctx.fillText("👮 " + derrotados + " fóra", W - 22, 26);
+  ctx.fillText("👮 " + derrotados + " fuera", W - 22, 26);
 
   ctx.fillStyle = "rgba(16,21,34,.78)"; rectRedondo(10, 48, 96, 24, 8); ctx.fill();
   if (recargando > 0) {
@@ -1237,7 +1237,7 @@ function iniciarChegada() {
   turbo = 0; freo = 0; invencible = 0;
   carril = 1;
   obxectos = obxectos.filter(o => o.y > XOGADORA_Y - 60);
-  textos.push({ txt: "Xa chego á casa! 🏢", cor: "#7CFFB2", x: W / 2, y: XOGADORA_Y - 110, vida: 1.6 });
+  textos.push({ txt: "¡Ya llego a casa! 🏢", cor: "#7CFFB2", x: W / 2, y: XOGADORA_Y - 110, vida: 1.6 });
 }
 
 function actualizarChegada(dt) {
@@ -1695,7 +1695,7 @@ if (location.hash === "#final" && desbloqueado) {
   const verFinal = () => { document.removeEventListener("pointerdown", verFinal); audio(); comezarSaida(); };
   estado = "pausa";
   document.getElementById("capaFin").hidden = true;
-  textos.push({ txt: "Toca para ver a escena final", cor: "#fff", x: W / 2, y: H / 2, vida: 999 });
+  textos.push({ txt: "Toca para ver la escena final", cor: "#fff", x: W / 2, y: H / 2, vida: 999 });
   document.addEventListener("pointerdown", verFinal);
 }
 
