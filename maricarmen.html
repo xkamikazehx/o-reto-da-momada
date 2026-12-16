@@ -1321,7 +1321,7 @@ function actualizarChegada(dt) {
   if (chegadaFase === 0) {
     // A estrada sigue ata que o edificio queda diante dela
     const falta = destino - edificioY;
-    const v = Math.max(60, Math.min(velocidade, falta * 2.2));
+    const v = Math.max(60, Math.min(usar3D() ? Math.max(velocidade, 700) : velocidade, falta * 2.2));
     const avance = Math.min(falta, v * dt);
     edificioY += avance;
     desprazamento = (desprazamento + avance) % 40;
