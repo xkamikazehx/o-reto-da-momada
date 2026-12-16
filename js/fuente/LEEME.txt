@@ -1,0 +1,4 @@
+Código fonte do modo 3D do Reto de Maricarmen.
+js/maricarmen3d.js é o resultado empaquetado (three.js incluído, licenza MIT).
+Para volver xeralo:  npm i three esbuild
+  npx esbuild js/fuente/motor3d.js --bundle --minify --format=esm --outfile=js/maricarmen3d.js

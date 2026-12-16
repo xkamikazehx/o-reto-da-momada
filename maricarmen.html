@@ -54,6 +54,10 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35),0 0 0
 .secundario:active{box-shadow:0 1px 0 #0a0a45,0 0 0 3px rgba(23,105,170,.75),0 0 22px 4px rgba(23,105,170,.75)}
 .grande{color:#8a5c0f}
 .axuda{color:#5b5a6e}
+/* ===== MODO 3D ===== */
+#lenzo3d{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:360/600;border-radius:18px;border:1px solid #e4d8c0;visibility:hidden;background:#cfe0f0}
+#lenzo{position:relative}
+.modo3d #lenzo.transparente{background:transparent}
 </style>
 </head>
 <body>
@@ -61,6 +65,7 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35),0 0 0
 <h1>EL RETO <span class="acento">DE MARICARMEN</span></h1>
 
 <div class="xogo">
+  <canvas id="lenzo3d" width="360" height="600" aria-hidden="true"></canvas>
   <canvas id="lenzo" width="360" height="600" role="img" aria-label="Juego: Maricarmen camina por la carretera hacia el bingo esquivando casas, el buitre y los ataúdes"></canvas>
 
   <div class="capa" id="capaBloqueo" hidden>
@@ -146,6 +151,10 @@ function comezar() {
   // Unha cadeira de rodas xusto ao comezar, no carril de Maricarmen
   obxectos.push({ tipo:"cadeira", carril:1, y:224, w:48, h:50 }); // cóllese aos 5 m
   tempoAparicion = 2.2; impactos = []; derrotados = 0; portaRota = false; taboas = [];
+  if (usar3D()) { // en 3D vese lonxe: enche a estrada desde o principio
+    for (let k = 1; k <= 3; k++) { const n0 = obxectos.length; tempo = 1; aparecer(); for (let i = n0; i < obxectos.length; i++) obxectos[i].y -= Motor3D.LONXE - k * 380; }
+    tempo = 0;
+  }
   document.getElementById("capaInicio").hidden = true;
   document.getElementById("capaFin").hidden = true;
   estado = "xogando";
@@ -251,7 +260,9 @@ function actualizar(dt) {
 
   tempoAparicion -= dt;
   if (tempoAparicion <= 0) {
+    const n0 = obxectos.length;
     aparecer();
+    if (usar3D()) for (let i = n0; i < obxectos.length; i++) obxectos[i].y -= Motor3D.LONXE;
     tempoAparicion = Math.max(.5, 1.05 - tempo * .012) * (260 / velocidade) * 1.4;
   }
 
@@ -259,7 +270,7 @@ function actualizar(dt) {
 
   for (const o of obxectos) {
     if (o.tipo === "voitre") {
-      o.y += Math.min(110, velocidade * .35) * dt; // voa moi amodo
+      o.y += (o.y < -60 ? velocidade : Math.min(110, velocidade * .35)) * dt; // voa moi amodo (de lonxe chega coa estrada)
       // Cambia de carril mentres baixa
       const p = Math.max(0, Math.min(1, (o.y - 60) / (H * .45)));
       const suave = p * p * (3 - 2 * p);
@@ -1035,6 +1046,24 @@ function debuxarHUDDisparos() {
 
 function debuxarDisparos() {
   const enEscena = estado === "escena";
+  const salon3D = !!(window.Motor3D && Motor3D.listo);
+  mostrar3D(salon3D);
+  if (salon3D) {
+    ctx.clearRect(0, 0, W, H);
+    Motor3D.salon();
+    debuxarParticulas();
+    if (enEscena) {
+      const banda = 64 * Math.min(1, escenaT * 3, (ESCENA_FIN - escenaT) * 3);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, banda); ctx.fillRect(0, H - banda, W, banda);
+      if (axitar > 0) { ctx.fillStyle = `rgba(255,255,255,${axitar * .5})`; ctx.fillRect(0, 0, W, H); }
+      debuxarBerro();
+      return;
+    }
+    if (axitar > 0) { ctx.fillStyle = `rgba(255,60,80,${axitar * .6})`; ctx.fillRect(0, 0, W, H); }
+    if (estado === "disparos") { debuxarMira(); debuxarControis(); }
+    debuxarHUDDisparos();
+    return;
+  }
   ctx.save();
   if (axitar > 0) ctx.translate((Math.random() - .5) * 12, (Math.random() - .5) * 12);
   if (enEscena) {
@@ -1278,7 +1307,7 @@ let edificioY = -20, chegadaFase = 0, entradaP = 0;
 
 function iniciarChegada() {
   estado = "chegada";
-  edificioY = -20; chegadaFase = 0; entradaP = 0;
+  edificioY = -20 - (usar3D() ? Motor3D.LONXE : 0); chegadaFase = 0; entradaP = 0;
   turbo = 0; freo = 0; invencible = 0;
   carril = 1;
   obxectos = obxectos.filter(o => o.y > XOGADORA_Y - 60);
@@ -1557,6 +1586,7 @@ function debuxarLuz() { ctx.drawImage(TEX_LUZ, 0, 0, W, H); }
 /* --- Partículas --- */
 let particulas = [], poAndar = 0;
 function emitir(x, y, n, o) {
+  if (usar3D()) { const p = Motor3D.proxectar(x, y); x = p.x; y = p.y; }
   for (let i = 0; i < n; i++) {
     const a = (o.angulo ?? -Math.PI / 2) + (Math.random() - .5) * (o.apertura ?? Math.PI * 2);
     const v = (o.vel ?? 120) * (.4 + Math.random() * .8);
@@ -1969,8 +1999,10 @@ function debuxarHUD() {
   for (const t of textos) {
     const a = Math.min(1, t.vida * 2), esc = 1 + Math.max(0, t.vida - .9) * 2.5;
     ctx.globalAlpha = a;
-    const tx = Math.max(90, Math.min(W - 90, t.x));
-    ctx.save(); ctx.translate(tx, t.y); ctx.scale(esc, esc);
+    let ty = t.y, tx0 = t.x;
+    if (visible3D) { const p = Motor3D.proxectar(t.x, t.y); tx0 = p.x; ty = p.y; }
+    const tx = Math.max(90, Math.min(W - 90, tx0));
+    ctx.save(); ctx.translate(tx, ty); ctx.scale(esc, esc);
     ctx.font = "bold 17px " + FONTE_XOGO; ctx.textAlign = "center"; ctx.lineJoin = "round";
     ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,10,69,.85)";
     ctx.strokeText(t.txt, 0, 0); ctx.fillStyle = t.cor; ctx.fillText(t.txt, 0, 0);
@@ -1979,7 +2011,28 @@ function debuxarHUD() {
   }
 }
 
+function debuxarEnLenzo(c, fn) { const v = ctx; ctx = c; try { fn(); } finally { ctx = v; } }
+const usar3D = () => !!(window.Motor3D && Motor3D.listo) && (estado === "chegada" || !faseCasa);
+let visible3D = false;
+function mostrar3D(si) {
+  if (si === visible3D) return;
+  visible3D = si;
+  document.getElementById("lenzo3d").style.visibility = si ? "visible" : "hidden";
+  lenzo.classList.toggle("transparente", si);
+}
 function debuxar() {
+  const enSaida = estado === "saida" || (estado === "fin" && saidaFeita);
+  const en3D = usar3D() && !enSaida;
+  if (enSaida || !faseCasa || estado === "chegada") mostrar3D(en3D);
+  if (en3D) {
+    ctx.clearRect(0, 0, W, H);
+    avanceRua();
+    Motor3D.render();
+    debuxarParticulas();
+    if (axitar > 0) { ctx.fillStyle = `rgba(255,60,80,${axitar * .45})`; ctx.fillRect(0, 0, W, H); }
+    if (estado !== "inicio") debuxarHUD();
+    return;
+  }
   if (estado === "saida" || (estado === "fin" && saidaFeita)) { debuxarSaida(); return; }
   if (faseCasa && estado !== "chegada") { debuxarDisparos(); return; }
   ctx.save();
@@ -2041,5 +2094,6 @@ if (location.hash === "#final" && desbloqueado) {
 
 requestAnimationFrame(bucle);
 </script>
+<script type="module" src="js/maricarmen3d.js"></script>
 </body>
 </html>
