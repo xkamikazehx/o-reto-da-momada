@@ -1,10 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang="gl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bases del juego - O Reto da Momada</title>
+<title>Bases do xogo - O Reto da Momada</title>
 
 <style>
 * {
@@ -136,6 +136,31 @@ li {
         font-size: 15px;
     }
 }
+
+.barra-idioma {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+}
+
+.boton-idioma {
+    padding: 9px 18px;
+    background: white;
+    color: #0a0a45;
+    border: 2px solid #f1d28a;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 4px 0 #a88a45;
+    transition: transform .1s, box-shadow .1s;
+}
+
+.boton-idioma:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #a88a45;
+}
 </style>
 </head>
 
@@ -143,6 +168,65 @@ li {
 
 <div class="contenedor">
 
+    <div class="barra-idioma"><button type="button" id="botonIdioma" class="boton-idioma" onclick="cambiarIdioma()">CASTELLANO</button></div>
+
+    <div id="bases-gl" lang="gl">
+    <h1>BASES DO XOGO</h1>
+    <div class="subtitulo">
+        O RETO DA MOMADA – ENTROIDO DE AGUASANTAS
+    </div>
+
+    <h2>1. PARTICIPACIÓN</h2>
+    <ul>
+        <li>Para participar será obrigatorio introducir o nome e os apelidos.</li>
+        <li>Cada persoa poderá participar unha única vez.</li>
+        <li>Cada participante disporá dun só intento para completar o concurso.</li>
+        <li>Se se detecta que unha persoa realizou dous ou máis intentos, quedará descualificada.</li>
+    </ul>
+
+    <h2>2. DINÁMICA DO XOGO</h2>
+    <ul>
+        <li>O concurso consta de 10 preguntas relacionadas co Entroido de Aguasantas.</li>
+        <li>Cada pregunta ofrece varias opcións de resposta, das cales só unha é correcta.</li>
+        <li>As preguntas e as respostas aparecerán en orde aleatoria.</li>
+        <li>A clasificación establecerase tendo en conta o número de respostas acertadas e o tempo empregado en completar o concurso.</li>
+    </ul>
+
+    <h2>3. CLASIFICACIÓN E DESEMPATES</h2>
+    <p>Os participantes ordenaranse segundo os seguintes criterios:</p>
+    <ol>
+        <li>Maior número de respostas acertadas.</li>
+        <li>Menor tempo empregado en completar o concurso.</li>
+        <li>En caso de empate tanto en acertos como en tempo, terá prioridade o participante que rematase primeiro, segundo a data e a hora rexistradas na plataforma.</li>
+    </ol>
+
+    <h2>4. REPARTO DE PREMIOS</h2>
+    <p>Os premios repartiranse entre os tres primeiros clasificados:</p>
+
+    <div class="premio">
+        <strong>PRIMEIRO PREMIO:</strong> Cocido Entroido 2028.
+    </div>
+
+    <div class="premio">
+        <strong>SEGUNDO PREMIO:</strong> Sudadeira oficial do Entroido.
+    </div>
+
+    <div class="premio">
+        <strong>TERCEIRO PREMIO:</strong> Camiseta oficial do Entroido.
+    </div>
+
+    <h2>5. DESCUALIFICACIÓNS</h2>
+    <p>A organización poderá descualificar calquera participante que incumpra as normas de participación, especialmente en caso de detectar máis dun intento por persoa.</p>
+
+    <h2>6. ACEPTACIÓN DAS BASES</h2>
+    <p>A participación n'O Reto da Momada implica a aceptación de todas as normas recollidas nestas bases.</p>
+
+    <p>A organización resérvase o dereito de resolver calquera situación ou incidencia que poida xurdir durante o desenvolvemento do concurso.</p>
+
+    <a class="volver" href="index.html">VOLVER AO CONCURSO</a>
+    </div>
+
+    <div id="bases-es" lang="es" hidden>
     <h1>BASES DEL JUEGO</h1>
     <div class="subtitulo">
         O RETO DA MOMADA – ENTROIDO DE AGUASANTAS
@@ -196,8 +280,24 @@ li {
     <p>La organización se reserva el derecho de resolver cualquier situación o incidencia que pueda surgir durante el desarrollo del concurso.</p>
 
     <a class="volver" href="index.html">VOLVER AL CONCURSO</a>
+    </div>
 
 </div>
+
+<script>
+// As bases saen en galego; o botón de arriba cámbiaas a castelán e volta
+const TITULOS = { gl: "Bases do xogo - O Reto da Momada", es: "Bases del juego - O Reto da Momada" };
+let idiomaBases = "gl";
+function cambiarIdioma() {
+    idiomaBases = idiomaBases === "gl" ? "es" : "gl";
+    document.getElementById("bases-gl").hidden = idiomaBases !== "gl";
+    document.getElementById("bases-es").hidden = idiomaBases !== "es";
+    document.getElementById("botonIdioma").textContent = idiomaBases === "gl" ? "CASTELLANO" : "GALEGO";
+    document.documentElement.lang = idiomaBases;
+    document.title = TITULOS[idiomaBases];
+    window.scrollTo(0, 0);
+}
+</script>
 
 </body>
 </html>
