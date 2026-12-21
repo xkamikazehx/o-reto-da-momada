@@ -379,6 +379,23 @@ h1 .acento{color:#1769aa}
 #pantallaConcurso .panel.entrar{animation:deslizar .35s ease-out}
 @keyframes deslizar{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){#pantallaConcurso .panel.entrar{animation:none}}
+
+/* Portada: ao tocar un personaxe, bailla e di o seu nome */
+.personaxes img[data-nome]{cursor:pointer;transform-origin:bottom center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.personaxes img[data-nome]:focus-visible{outline:3px solid #1769aa;outline-offset:3px;border-radius:6px}
+.personaxes img.bailar{animation:bailar .9s cubic-bezier(.3,.7,.4,1)}
+@keyframes bailar{
+  0%{transform:translateY(0) rotate(0)}
+  18%{transform:translateY(-16%) rotate(-7deg)}
+  36%{transform:translateY(0) rotate(5deg) scaleY(.96)}
+  54%{transform:translateY(-9%) rotate(-4deg)}
+  72%{transform:translateY(0) rotate(2deg)}
+  100%{transform:translateY(0) rotate(0)}
+}
+.globo-nome{position:absolute;z-index:20;transform:translate(-50%,-100%);background:#fffaf0;color:#0a0a45;border:3px solid #0a0a45;border-radius:16px;padding:6px 14px;font-weight:bold;font-size:18px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 0 #0a0a45;animation:globo 1.8s ease forwards}
+.globo-nome::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:#0a0a45;border-bottom:0}
+@keyframes globo{0%{opacity:0;margin-top:8px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.personaxes img.bailar{animation:none}.globo-nome{animation:none}}
 </style>
 </head>
 
@@ -416,7 +433,7 @@ h1 .acento{color:#1769aa}
 
 <section id="pantallaIdioma" class="pantalla activa">
   <div class="personaxes" role="group" aria-label="Personaxes do Entroido de Aguasantas">
-    <img src="img/personaxes/lanceiro.webp" alt="Lanceiro"><img src="img/personaxes/muradanas.webp" alt="Muradanas"><img src="img/personaxes/madamitos.webp" alt="Madamitos">
+    <img src="img/personaxes/lanceiro.webp" alt="Lanceiro" data-nome="Lanceiro"><img src="img/personaxes/muradanas.webp" alt="Muradanas" data-nome="Muradanas"><img src="img/personaxes/madamitos.webp" alt="Madamitos" data-nome="Madamitos">
   </div>
   <div class="panel centrado">
     <h2>Escolle o teu idioma</h2>
@@ -449,7 +466,7 @@ h1 .acento{color:#1769aa}
     >🏆</button>
   </div>
   <div class="personaxes personaxes-abaixo" role="group" aria-label="Máis personaxes do Entroido">
-    <img src="img/personaxes/vella.webp" alt="Vella"><img src="img/personaxes/vello-parches.webp" alt="Vello"><img src="img/personaxes/vello.webp" alt="Vello das chocas">
+    <img src="img/personaxes/vella.webp" alt="Vella" data-nome="Vella"><img src="img/personaxes/vello-parches.webp" alt="Vello" data-nome="Vello"><img src="img/personaxes/vello.webp" alt="Vello das chocas" data-nome="Vello das chocas">
   </div>
 </section>
 
@@ -1491,6 +1508,64 @@ async function cargarContador() {
 actualizarTextos();
 cargarContador();
 mostrarBotonMaricarmen();
+// Portada: ao tocar un personaxe, bailla e di o seu nome (voz do navegador + globo co nome)
+function vozPreferida() {
+  if (!("speechSynthesis" in window)) return null;
+  const voces = speechSynthesis.getVoices();
+  return voces.find(v => /^gl/i.test(v.lang)) || voces.find(v => /^es-ES/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang)) || null;
+}
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+
+function dicirNome(nome) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const frase = new SpeechSynthesisUtterance(nome);
+  const voz = vozPreferida();
+  if (voz) { frase.voice = voz; frase.lang = voz.lang; } else { frase.lang = "es-ES"; }
+  frase.rate = 0.95;
+  frase.pitch = 1.1;
+  // A música baixa mentres fala o personaxe
+  const musica = document.getElementById("musicaFondo");
+  const volumeAntes = musica ? musica.volume : 0.5;
+  if (musica && !musica.paused) musica.volume = 0.12;
+  const restaurar = () => { if (musica) musica.volume = volumeAntes; };
+  frase.onend = restaurar;
+  frase.onerror = restaurar;
+  speechSynthesis.speak(frase);
+}
+
+function amosarGlobo(img, nome) {
+  document.querySelectorAll(".globo-nome").forEach(g => g.remove());
+  const r = img.getBoundingClientRect();
+  const globo = document.createElement("div");
+  globo.className = "globo-nome";
+  globo.textContent = nome;
+  globo.setAttribute("aria-hidden", "true");
+  const x = Math.min(Math.max(r.left + r.width / 2, 70), window.innerWidth - 70);
+  globo.style.left = (x + window.scrollX) + "px";
+  globo.style.top = (r.top + window.scrollY + 4) + "px";
+  document.body.appendChild(globo);
+  setTimeout(() => globo.remove(), 1900);
+}
+
+function tocarPersonaxe(img) {
+  const nome = img.dataset.nome;
+  img.classList.remove("bailar");
+  void img.offsetWidth;
+  img.classList.add("bailar");
+  amosarGlobo(img, nome);
+  dicirNome(nome);
+}
+
+document.querySelectorAll(".personaxes img[data-nome]").forEach(img => {
+  img.setAttribute("role", "button");
+  img.tabIndex = 0;
+  img.addEventListener("click", () => tocarPersonaxe(img));
+  img.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tocarPersonaxe(img); }
+  });
+  img.addEventListener("animationend", () => img.classList.remove("bailar"));
+});
 </script>
 
 </body>
